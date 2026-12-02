@@ -1,12 +1,12 @@
 # Maka Dai Shogi (摩訶大将棋) — Adopted Rules
 
-Version 0.4, 2026-12-02. This is the normative rule specification for implementing Maka Dai Shogi. It is self-contained: a developer should be able to implement the game from this file alone.
+Version 0.4.1, 2026-12-02. This is the normative rule specification for implementing Maka Dai Shogi. It is self-contained: a developer should be able to implement the game from this file alone.
 
 Maka Dai Shogi (also written 摩訶大大将棋, Maka Dai Dai Shogi) has no official rules. The historical sources are terse and modern descriptions disagree. This document fixes one rule set. It follows the recent reconstruction by the Takami laboratory (Osaka Electro-Communication University), which differs considerably from the commonly known rules of Wikipedia and Shogitter (Appendix C). Two options switch back to the commonly known winning condition and promotion method.
 
 Sources, confidence levels and the reasoning behind each choice are in `Specification.md`. Appendix A lists the points where this document had to choose, and Appendix B the conventions it adds for implementers.
 
-Version 0.4 resolves the 29 findings of the Lean 4 formalization of version 0.3 (`lean/FINDINGS.md`). No rule of the game was redesigned; the changes remove contradictions, close gaps and fix wording. Appendix D maps each finding to its change.
+Version 0.4 resolved the 29 findings of the Lean 4 formalization of version 0.3 (`lean/FINDINGS.md`), and version 0.4.1 resolves the six findings of the second pass (F30–F35). No rule of the game was redesigned; the changes remove contradictions, close gaps and fix wording. Appendix D maps each finding to its change.
 
 "MUST", "MAY" and "cannot" are used in their plain sense.
 
@@ -184,7 +184,7 @@ Any other piece may be captured, including a king. There is no check rule: a pla
   * The intermediate squares s1, …, s(N−1) may hold any pieces. A friendly piece there is jumped. An enemy piece there is, at the mover's choice and independently for each such piece, either captured or jumped. Each choice is a different move: with k enemy pieces on the intermediate squares there are 2^k moves to that landing square.
   * The piece cannot stop before sN.
 
-  An enemy unpromoted go-between on an intermediate square may be captured in this way; on the landing square it makes the move illegal (exception 1). A spirit piece (section 7.2) on an intermediate square is treated like any other enemy piece: it may be jumped or captured, and capturing it converts the mover.
+  An enemy unpromoted go-between on an intermediate square may be captured in this way; on the landing square it makes the move illegal (exception 1). An enemy spirit piece (section 7.2) on an intermediate square is treated like any other enemy piece: it may be jumped or captured, and capturing it converts the mover.
 
 A piece with several movements chooses exactly one of them per turn. For example, a kirin either makes an odori2 move orthogonally or steps diagonally.
 
@@ -244,7 +244,7 @@ So a hook move captures at most one piece, on its final square, and never ends o
 
 ### 7.2 Dark spirit (`DS`), deva (`DV`), Buddhist spirit (`+DS`) and teaching king (`+DV`)
 
-Call these four kinds the **spirit pieces**.
+Call these four kinds the **spirit pieces**. The dark spirit and the Buddhist spirit form the **dark-spirit group**; the deva and the teaching king form the **deva group**.
 
 1. **No mutual capture.** A spirit piece can never capture an enemy spirit piece in any way. (Displacement and igui are the only ways it could: no spirit piece has an odori movement.) A Buddhist spirit or teaching king may leap over one with its lion or lion-dog move. Every other piece captures a spirit piece as it captures any piece: by displacement, by an odori capture of a jumped piece, or by igui.
 2. **Conversion.** A piece that captures an enemy dark spirit or Buddhist spirit becomes a Buddhist spirit (`+DS`). A piece that captures an enemy deva or teaching king becomes a teaching king (`+DV`). This holds
@@ -259,15 +259,23 @@ Call these four kinds the **spirit pieces**.
    * The Buddhist spirit makes, on each turn, one of: a slide in any of the eight directions (capturing by displacement like a free king); a lion move (section 6.1); a lion igui (section 6.3).
    * The teaching king makes, on each turn, one of: a slide in any of the eight directions; a lion-dog move (section 6.2); a lion-dog igui (section 6.3).
 
-A consequence of rule 2: when a spirit piece is captured, a spirit piece of the same group appears on the capturing piece's square and belongs to the capturing side. The number of pieces of a group on the board goes down only when the capturing piece is exempt, or when one move captures more than one spirit piece.
+A consequence of rule 2: a move that captures exactly one spirit piece, made by a piece that is not exempt, leaves the number of pieces of each group on the board unchanged. The capturing piece takes the captured piece's place in its group, on the capturing side. The number of pieces of a group never goes up, and it goes down only when the capturing piece is exempt or when one move captures more than one spirit piece.
 
 ### 7.3 Emperor (`+KI`)
 
 The emperor moves from its square to **any other square of the board** that is empty or holds an enemy piece it may capture by displacement, provided that, in the position after the move has been completed (steps 1–3 of section 5), the opponent cannot capture the piece on the destination square (section 9.4) with any piece other than an emperor.
 
-So the emperor cannot move to an empty square that is attacked by an enemy piece other than an emperor, and it cannot capture a piece that is protected by a piece other than an emperor (both words are defined in section 9.4; the one exception follows). Attacks by the enemy emperor are ignored for this test. Like every piece, it cannot move onto an enemy unpromoted go-between.
+Attacks by the enemy emperor are ignored for this test. Like every piece, the emperor cannot move onto an enemy unpromoted go-between.
 
-The test is made on the completed move. This matters in one case. With `win_rule = escape` an emperor that captures a spirit piece is converted (section 7.2), and enemy spirit pieces cannot capture the Buddhist spirit or teaching king it has become. Such a capture is therefore legal when the captured piece was protected by spirit pieces only. With `win_rule = royal` the emperor is exempt from conversion and the case does not arise.
+The rule can be restated with the words "attacked" and "protected" of section 9.4, both **judged with the emperor's start square empty**:
+
+* the emperor cannot move to an empty square that an enemy piece other than an emperor attacks;
+* the emperor cannot capture a piece that an enemy piece other than an emperor protects.
+
+Two points need care.
+
+* **The start square is empty.** By leaving its square the emperor can open a line for an enemy piece. A destination that no enemy piece attacks while the emperor stands on its start square may be attacked through that square after the move, and the move is then illegal (example 16 of section 11.3).
+* **A converted emperor.** With `win_rule = escape` an emperor that captures a spirit piece is converted (section 7.2), and the test is made on the Buddhist spirit or teaching king it has become. Enemy spirit pieces cannot capture that piece, so they do not count as protectors in the second statement. Every other enemy piece counts as usual (example 11 of section 11.3). With `win_rule = royal` the emperor is exempt from conversion and this point does not arise.
 
 ### 7.4 Go-between (`GB`)
 
@@ -430,7 +438,7 @@ The generator MUST emit each move once, in this canonical form:
 
 ## 11. Test values
 
-Unless marked otherwise, every value in this section was reproduced by two implementations written independently of each other: the Python script used while writing this document, and the Lean 4 model in `lean/`. Neither is the project engine. The values are for the default options unless stated. More regression positions are in `lean/Tests/Regression.lean`.
+The values in this section were computed with a Python script written for this document. The Lean 4 model in `lean/`, written independently of it, is the cross-check: `lean/NOTES.md` records which values the model confirms and how. Neither is the project engine. The values are for the default options unless stated. More regression positions are in `lean/Tests/`.
 
 ### 11.1 Initial position
 
@@ -439,7 +447,7 @@ Unless marked otherwise, every value in this section was reproduced by two imple
 * In the initial position the only pawns not protected by a friendly piece are those on `16k` and `4k` (Sente) and `16f` and `4f` (Gote), in front of the side fliers.
 * The opposing capricorns stand on squares of opposite colour, and so do the opposing bishops and the opposing flying dragons. They can never capture each other while they stay unpromoted and unconverted. (A gold general, Buddhist spirit or teaching king reaches squares of both colours.)
 * The fastest win takes three moves of one side. After `9k9j 19f19g 10l4f 19g19h` (Sente opens the diagonal and captures the pawn on `4f` with the free king; Gote makes two irrelevant pawn moves), Gote cannot capture the free king on `4f`, and Sente wins with any of `4f4g`, `4f4h`, `4f4i`, `4f4j`, `4f7i`, `4f8j`, `4f9k`, `4f10l`, `4f2h`, `4f1i`. The exits `4f5g`, `4f6h` and `4f3g` do not win, because Gote can capture the free king there. No side can win in fewer than three of its own moves.
-* Perft from the initial position. Perft(d) counts the move sequences of length d. A move that ends the game is counted and not expanded, and repetition is ignored.
+* Perft from the initial position. Perft(d) counts the move sequences of length d. A finished game has no legal moves and is not expanded, so a game that ends before ply d contributes nothing to Perft(d); a move that ends the game at ply d is counted. Repetition is ignored.
 
   | Depth | Perft |
   |---|---|
@@ -448,14 +456,12 @@ Unless marked otherwise, every value in this section was reproduced by two imple
   | 3 | 510,894 |
   | 4 | 41,823,861 |
 
-  The Lean model gives the same four numbers under all four option settings; the Python script covers the default options only.
+  The numbers are the same under all four option settings. No game from the initial position ends within four plies, so these values do not depend on how finished games are counted; example 12 of section 11.3 does.
 
 ### 11.2 Igui
 
 * A lion with capturable enemy pieces on all 24 squares within distance 2 has 24 igui of one piece and 44 igui of two pieces. There are 56 ordered pairs (A, B); in 12 of the 44 pairs both pieces are adjacent to the lion and to each other, so both orders describe the same capture (section 10.3).
 * A lion dog with capturable enemy pieces on the first three squares in all eight directions has 8 × 7 = 56 igui.
-
-The pair counts of the lion (56, 44, 12) are also derived in `lean/FINDINGS.md` (F12); the other counts are from the Python script only.
 
 ### 11.3 Rule examples
 
@@ -466,18 +472,19 @@ Each example is a set-up position with Sente to move.
 3. `19/19/19/19/19/19/19/9+ds9/9+ds9/9LD9/19/19/19/19/19/19 b - 1`: `10j10i10h10j+` captures two Buddhist spirits and leaves one, the converted lion dog (section 7.2).
 4. `19/19/19/19/19/19/9dsdv8/9LI9/19/19/19/19/19/19/19/19 b - 1`: `10h10g9g10h+` makes the lion a teaching king, `10h9g10g10h+` a Buddhist spirit. Both are legal (section 10.3).
 5. `19/19/19/19/19/19/9papa8/9LI9/19/19/19/19/19/19/19/19 b - 1`: `10h10g9g10h` is legal; `10h9g10g10h` is not a legal move text (section 10.3).
-6. `19/19/19/19/19/19/9pa9/8paLI9/19/19/19/19/19/19/19/19 b - 1`: the igui of both pawns is written `10h10g11h10h`, rank before file (section 10.3). *Python script only.*
+6. `19/19/19/19/19/19/9pa9/8paLI9/19/19/19/19/19/19/19/19 b - 1`: the igui of both pawns is written `10h10g11h10h`, rank before file (section 10.3).
 7. `19/19/19/19/19/10pa8/10gb8/10pa8/10GU8/19/19/19/19/19/19/19 b - 1`: the Guardian of the Gods has exactly four moves to `9f`: `9i9f`, `9i9h9f`, `9i9g9f`, `9i9h9g9f`. Capturing the go-between on the way is allowed (sections 4, 7.4).
 8. `19/19/19/19/19/10gb8/19/10pa8/10GU8/19/19/19/19/19/19/19 b - 1`: neither `9i9f` nor `9i9h9f` is legal, because a go-between stands on the landing square.
 9. `19/19/19/19/19/10pa8/19/10ds8/10GU8/19/19/19/19/19/19/19 b - 1`: `9i9h9f+` turns the Guardian of the Gods into a Buddhist spirit, although the pawn on `9f` is captured last. `9i9f` jumps the dark spirit and changes nothing (section 7.2).
 10. `19/19/19/19/19/19/19/9gb9/9LI9/19/19/19/19/19/19/19 b - 1`: the lion has the leap `10i10g`, which leaves the go-between where it is, and the igui `10i10h10i`. No move jumps the go-between and captures it (section 7.4).
-11. `18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1`: `10p10h+` is legal. The emperor becomes a Buddhist spirit, which the deva on `10g` cannot capture (section 7.3). With `win_rule = royal` the move is illegal (*Lean model only*).
-12. `18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1`: `10f11g` wins by escape. `10f12f`, which turns on `11g` outside the camp and ends inside it, does not (sections 5, 9.1).
+11. `18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1`: `10p10h+` is legal. The emperor becomes a Buddhist spirit, which the deva on `10g` cannot capture (section 7.3). With `win_rule = royal` the emperor is not converted, the deva can capture it, and the move is illegal.
+12. `18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1`: `10f11g` wins by escape. `10f12f`, which turns on `11g` outside the camp and ends inside it, does not (sections 5, 9.1). Perft from this position is 151, 55 and 8,285 for depths 1 to 3: 95 of the 151 first moves win at once and contribute nothing to the greater depths (section 11.1).
 13. `18pa/19/9HM9/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1`: `10c12h` wins by escape; `10c12a` does not.
 14. `18ki/19/19/19/19/19/9FK9/19/19/19/19/19/19/19/19/19 b - 1`:
     * after `10g10h 1a2a 10h10g 2a1a` played three times, the start position has occurred four times and the game is a draw at the twelfth move (section 9.3);
     * in `10g10h 1a2a 10h10g 2a1a 10g10h 1a2a 10h10g 2a1a 10g10h 1a2a 10h10e 2a1a 10e10h` the last move is an escape that also brings about a position for the fourth time. Sente wins (section 9.3).
 15. `LC18/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1` and `18RH/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1`: Sente has no legal move and loses (sections 8.3, 9.3).
+16. `18ki/19/19/19/19/19/9dv9/9ds9/19/9+KI9/19/19/19/19/19/9ro9 b - 1`: the emperor on `10j` stands between the rook on `10p` and the squares `10i` and `10h`. The move `10j10i` and the capture `10j10h` are illegal under both win rules: once the emperor has left `10j`, the rook can capture on those squares. With the default options `10j10g+` is legal: the emperor becomes a teaching king, which the dark spirit cannot capture, and the dark spirit on `10h` blocks the rook (section 7.3).
 
 ## Appendix A. Decision log
 
@@ -536,7 +543,8 @@ Confidence: **A** stated in a recent Takami-laboratory publication (2018 or late
 15. "Attacked" and "protected" are defined with an ordinary enemy piece (section 9.4).
 16. The exact list of immobile pieces (section 8.3).
 17. SFEN field separators, the syntax of the move number, and what a move parser accepts and rejects (sections 10.1, 10.2).
-18. The perft convention: a move that ends the game is counted and not expanded; repetition is ignored (section 11.1).
+18. The perft convention: a game that ends before ply d contributes nothing to Perft(d); repetition is ignored (section 11.1).
+19. The two groups of spirit pieces (section 7.2).
 
 ## Appendix C. Differences from the commonly known rules
 
@@ -553,7 +561,9 @@ The commonly known rules are those of Japanese and English Wikipedia and of Shog
 * **Emperor.** Royal here under `royal`; not royal in Shogitter.
 * **Set-up.** The evil wolves and blind bears are exchanged.
 
-## Appendix D. Changes in version 0.4
+## Appendix D. Changes in versions 0.4 and 0.4.1
+
+### Version 0.4
 
 Version 0.3 was written as an executable Lean 4 model (`lean/`), and the 29 findings of that work are listed in `lean/FINDINGS.md`. Kinds: **C** contradiction, **G** gap, **R** reading forced, **E** editorial. This table says how each finding is resolved here. F24, F26 and F27 concern only `Specification.md` and are fixed there.
 
@@ -561,7 +571,7 @@ Version 0.3 was written as an executable Lean 4 model (`lean/`), and the 29 find
 |---|---|---|---|---|
 | F1 | C | "Same move iff same position" fails for two different pieces | A move is identified by its written form; moves of different pieces are different | 10.3 |
 | F2 | C | Igui of a go-between by a Buddhist spirit or teaching king | Allowed | 6.3, 7.4 |
-| F3 | C | "A Buddhist spirit or teaching king never disappears" | Sentence replaced by an exact one | 7.2 |
+| F3 | C | "A Buddhist spirit or teaching king never disappears" | Sentence replaced; made exact in 0.4.1 (F31) | 7.2 |
 | F4 | C | A winning move that is also the fourth occurrence | The win counts; order of tests stated | 9.3 |
 | F5 | C | No royal piece and no legal move in a set-up position | The no-royal rule is applied first | 9.3 |
 | F6 | R | Does "can capture" look at the end of the game? | No: only sections 4–8 | 9.4 |
@@ -587,3 +597,16 @@ Version 0.3 was written as an executable Lean 4 model (`lean/`), and the 29 find
 | F29 | E | "Odori pieces" include the lion and lion dog | "Odori group"; only an odori move captures a jumped piece | 3.2, 7.4 |
 
 F7 and F28 are points on which two independent implementations of version 0.3 took different readings. Examples 9 and 11 of section 11.3 test them.
+
+### Version 0.4.1
+
+A second pass of the Lean work, on version 0.4, gave six more findings. None of them changes a rule.
+
+| # | Kind | Subject | Resolution | Section |
+|---|---|---|---|---|
+| F30 | C | The explanation of the emperor rule ignored lines opened when the emperor leaves its square | Restated with the start square empty | 7.3, 11.3 (example 16) |
+| F31 | C | "A spirit piece of the same group appears"; "group" was not defined | Groups defined; consequence restated | 7.2 |
+| F32 | R | How perft counts finished games | A game that ends before ply d contributes nothing | 11.1, 11.3 (example 12) |
+| F33 | E | Verification marks in section 11 out of date | Marks removed; the status is kept in `lean/NOTES.md` | 11 |
+| F34 | E | F3 was called resolved while its replacement was inexact | Resolved with F31 | 7.2 |
+| F35 | E | "A spirit piece" on an intermediate square | "An enemy spirit piece" | 4 |

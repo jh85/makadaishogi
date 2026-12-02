@@ -2,7 +2,7 @@
 
 Step 1 of the project: rule collection, following the recent version of the Takami laboratory.
 
-English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4), which is normative where the two files differ.
+English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4.1), which is normative where the two files differ.
 
 ## 1. Purpose of this document
 
@@ -596,7 +596,9 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 
 ### 9.7 Result of the Lean check (2026-12-02)
 
-`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolves all of them, and its Appendix D maps each finding to the change.
+`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolved them. A second pass on version 0.4 gave six more findings (F30–F35: two contradictions in explanatory text, one forced reading, three editorial points); none changes a rule, and version 0.4.1 resolves them. Appendix D of `RULES.md` maps each finding to the change.
+
+The Lean work also proves two properties of the notation: the move parser accepts a string exactly when it is the text of a legal move, with or without a trailing `+`; and two different moves of the same piece always lead to different positions.
 
 The properties of section 9.6 hold, with these qualifications:
 
@@ -612,7 +614,7 @@ Points decided while resolving the findings (all confidence D, none covered by a
 | Point | Rule adopted | Other reading |
 |---|---|---|
 | Igui of a go-between by a Buddhist spirit or teaching king | Allowed | Only the lion and lion dog |
-| Emperor that captures a spirit piece and is converted (`win_rule = escape` only) | The safety test is made on the converted piece, so a spirit piece protected only by spirit pieces may be captured | The test is made as if the piece were still an emperor |
+| Emperor that captures a spirit piece and is converted (`win_rule = escape` only) | The safety test is made on the converted piece, so enemy spirit pieces do not count as protectors of the captured piece | The test is made as if the piece were still an emperor |
 | Conversion when a spirit piece and other pieces are captured in one move | The last captured spirit piece decides | A non-spirit piece captured last prevents the conversion |
 | A winning move that repeats a position for the fourth time | The win counts | Draw |
 | Repetition | The start position counts as the first occurrence | It does not count |
