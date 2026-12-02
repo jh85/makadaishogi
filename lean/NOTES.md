@@ -2,9 +2,9 @@
 
 The executable model of `RULES.md`, the findings it produced, the computed
 checks and the proofs. It was written from version 0.3 (2026-12-01) and
-brought to version 0.4 (2026-12-02): all rules of version 0.4 agree with the
-model's readings, so the only change to the model is the 9-digit limit of
-the move number (10.1, F9). Lean 4 core only (toolchain pinned in `lean-toolchain`:
+brought to versions 0.4 and 0.4.1 (2026-12-02): all rules of these versions
+agree with the model's readings, so the only change to the model is the
+9-digit limit of the move number (10.1, F9). Version 0.4.1 changed no rule. Lean 4 core only (toolchain pinned in `lean-toolchain`:
 `leanprover/lean4:v4.36.0`), no Mathlib, no `native_decide`, no `sorry`.
 
 ## What is here
@@ -26,7 +26,8 @@ the move number (10.1, F9). Lean 4 core only (toolchain pinned in `lean-toolchai
 | `Proofs/SamePiece.lean` | v0.4, 10.3: two different moves of the same piece lead to different positions. |
 | `Proofs/Parse.lean` | v0.4, 10.2: the move parser accepts exactly the written forms of the legal moves, with or without `+`. |
 | `Proofs/V04.lean` | v0.4: counterexamples to two explanatory sentences (F30, F31). |
-| `FINDINGS.md` | The findings: F1–F29 on version 0.3 with their status in 0.4, F30–F35 on version 0.4. |
+| `Proofs/V041.lean` | v0.4.1: the restatement of 7.3 and the consequence in 7.2, proved for all positions. |
+| `FINDINGS.md` | The findings: F1–F29 on version 0.3 with their status in 0.4, F30–F35 on version 0.4 with their status in 0.4.1, F36 on version 0.4.1. |
 | `results/` | Perft, sample positions, outputs of the checks (list below). |
 
 About 1,500 lines of model, checks and `Main.lean`, 2,300 lines of proofs
@@ -53,8 +54,9 @@ that runs away is killed alone and the rest of the machine is safe.
 about 20 minutes, almost all of it in `Proofs/ShortWins.lean` (about 1,020 s);
 the whole build peaks at 7 GB. The other heavy modules are `Proofs/Pawns.lean`
 (150 s), `Proofs/Initial.lean` (85 s) and `Proofs/Immobile.lean` (30 s);
-`Proofs/V04.lean` takes 25 s and 2.3 GB at most, `Proofs/SamePiece.lean` and
-`Proofs/Parse.lean` a few seconds each. `results/` takes about 80 minutes to
+`Proofs/V04.lean` takes 25 s and 2.3 GB at most, `Proofs/SamePiece.lean`,
+`Proofs/Parse.lean` and `Proofs/V041.lean` a few seconds each (V041: 3 s,
+0.8 GB; it evaluates no position). `results/` takes about 80 minutes to
 regenerate, one process after another (compiled code; 14 MB at most per
 process): 66 minutes for `random rich`, 9 for `check short 4`, 2 each for
 `random start` and perft 1–4.
@@ -94,10 +96,11 @@ sample positions).
 A move that ends the game (9.1, 9.2) is counted at the last ply and not
 expanded before it. Repetition is ignored (perft works on positions, not
 games). A position that the no-royal rule of 9.2 has already ended has no
-moves. RULES.md v0.4 (11.1) states a convention, but its wording allows a second
-reading in which a move that ends the game before the last ply is also
-counted (F32). The numbers of 11.1 are the same under both readings,
-because no game ends in plies 1–3 from the initial position.
+moves. This is the convention of RULES.md v0.4.1 (11.1), which settles the
+second reading that the wording of v0.4 allowed, in which a move that ends
+the game before the last ply is also counted (F32). The numbers of 11.1 are
+the same under both readings, because no game ends in plies 1–3 from the
+initial position; example 12 of 11.3 tells them apart (151, 55, 8,285).
 
 An example session is `results/session_example.in` with its output
 `results/session_example.out`.
@@ -105,7 +108,8 @@ An example session is `results/session_example.in` with its output
 ## Readings the model takes
 
 Version 0.4 states as rules all the readings that version 0.3 left open, and
-in each case it adopts the model's reading (FINDINGS.md, status of F1–F29):
+in each case it adopts the model's reading (FINDINGS.md, status of F1–F29).
+Version 0.4.1 adds the perft convention, again the model's (F32):
 
 * "can capture" (9.4) uses the moves allowed by sections 4–8, whether or not
   the game has ended (F6); the emperor's test and condition 4 of 9.1 are made
@@ -122,8 +126,10 @@ in each case it adopts the model's reading (FINDINGS.md, status of F1–F29):
 * the canonical order of a two-piece lion igui is rank first (`a` to `p`),
   then file (19 to 1) (example 6 of 11.3).
 
-One reading remains open in version 0.4: the perft convention (F32, reading
-(a) above).
+* perft: a game that ends before the last ply contributes nothing (F32,
+  "Perft convention" above).
+
+No reading is open in version 0.4.1.
 
 ## Status of the targets
 
@@ -149,15 +155,66 @@ kernel; this adds no axiom.
 Rotation symmetry (phase 2) is **tested only**: legal moves, the positions
 after them and their results commute with a 180° rotation plus colour swap on
 every one of the 53,045 sample positions (0 failures, `results/random_*.txt`).
+The proof would follow the plan of the Tenjiku notes (NOTES.md there,
+"Theorem (g)").
 
-Test values of RULES.md v0.4 section 11, all regression tests: the counts of
-11.2 (lion 24 single and 44 two-piece igui, 56 ordered pairs, 12 pairs with
-both orders; lion dog 56), every example of 11.3 under its finding number
-or its example number, and perft 1–4 under all four settings
-(`results/perft.txt`). The two values marked as checked by one implementation
-are confirmed: example 6 by this model, example 11 under `royal` by a
-derivation by hand (FINDINGS.md F33). The proof would
-follow the plan of the Tenjiku notes (NOTES.md there, "Theorem (g)").
+The statements that version 0.4.1 adds to 7.2 and 7.3 are proved for all
+positions (`Proofs/V041.lean`; FINDINGS.md, "Proof targets of version
+0.4.1"): the restatement of the emperor's rule with "attacked" and
+"protected" judged with its start square empty (`emperor_to_empty`,
+`emperor_capture`, both from `emperor_rule`), and the numbers of pieces of
+the two spirit groups (`group_le`, `group_eq`).
+
+## Section 11 of RULES.md
+
+RULES.md (v0.4.1) section 11 points here for which of its values the model
+confirms and how. Its values come from a Python script; the model was
+written independently of it. How:
+
+* **proof**: a theorem checked by the Lean kernel (`decide +kernel` on the
+  position, or a general proof), listed in `results/axioms.txt`;
+* **guard**: a `#guard` in `Tests/Regression.lean`, evaluated on every build;
+* **results**: computed by the compiled program, output in `results/`;
+* **not checked**: the model has no test of it.
+
+Every value of the section is confirmed; one sentence of explanation is not
+(example 12, F36), and one claim is not checked.
+
+| Value or example | Confirmed | How |
+|---|---|---|
+| 11.1: 192 pieces, 96 per side, 50 kinds, the counts of 3.2 | yes | proof (`start_counts`, `base_count`, `piece_counts`); results (`initial_checks.txt`) |
+| 11.1: symmetric under a 180° rotation | yes | proof (`start_symmetric`); guard |
+| 11.1: 79 legal moves, for Gote too | yes | proof under all four settings (`start_moves`); guard |
+| 11.1: none captures or promotes | yes | proof, default options (`start_quiet`); guard; results (`initial_checks.txt`, both sides to move) |
+| 11.1: the breakdown by kind (pawns 17 … reclining dragon 1) | yes | guard; results (`initial_checks.txt`) |
+| 11.1: the lion dog's moves `10m10j`, `10m13j`, `10m7j` | yes | proof (`start_lion_dog`); guard |
+| 11.1: the unprotected pawns `16k`, `4k`, `16f`, `4f` | yes | proof (`unprotected_pawns`, "protected" of 9.4); guard |
+| 11.1: opposing capricorns, bishops, flying dragons on squares of opposite colour | yes | proof (`start_colours`) |
+| 11.1: … so they can never capture each other while unpromoted and unconverted | — | not checked (it follows from their movements in 3.2, which keep the square colour) |
+| 11.1: the three-move line, the 10 winning exits and the 3 that do not win | yes | proof under `escape`, both promotion rules (`line_escape_camp`, `line_escape_capture`); under `royal` no move after the line ends the game (`line_royal`); guard |
+| 11.1: no side wins in fewer than three of its own moves | yes | proof for escape (`no_early_escape`, plies 1–4); results for `royal` and for "no legal move" (`short_wins.txt`, plies 1–4, all four settings) |
+| 11.1: perft 1–4 = 79, 6,241, 510,894, 41,823,861, under all four settings | yes | results (`perft.txt`); depth 1 also by proof (`start_moves`) |
+| 11.1: no game from the initial position ends within four plies | yes | proof for escape (`no_early_escape`); results (`short_wins.txt`) |
+| 11.2: lion: 24 single igui, 44 of two pieces, 56 ordered pairs, 12 with both orders | yes | guard |
+| 11.2: lion dog: 56 igui | yes | guard |
+| 11.3, 1: `10h9h10h` and `8h9h8h` legal, same position | yes | proof (`same_position_two_moves`); guard |
+| 11.3, 2: igui of a go-between by a Buddhist spirit; `10h9h` illegal | yes | guard |
+| 11.3, 3: `10j10i10h10j+` leaves one Buddhist spirit | yes | proof (`spirit_claim_false`); guard |
+| 11.3, 4: both orders legal, teaching king or Buddhist spirit | yes | proof of the first (`f31_no_dark_spirit`); guard for both |
+| 11.3, 5: `10h10g9g10h` legal, `10h9g10g10h` not a legal move text | yes | guard (legal moves and parser) |
+| 11.3, 6: `10h10g11h10h`, rank before file | yes | guard (legal moves and parser) |
+| 11.3, 7: exactly four moves to `9f` | yes | guard |
+| 11.3, 8: no move to `9f` | yes | guard |
+| 11.3, 9: `9i9h9f+` converts; `9i9f` changes nothing | yes | guard |
+| 11.3, 10: `10i10g` and `10i10h10i`; no jump-and-capture of the go-between | yes | guard |
+| 11.3, 11: `10p10h+` legal under `escape`, `10p10h` illegal under `royal` | yes | guard, all four settings |
+| 11.3, 12: `10f11g` wins, `10f12f` does not | yes | guard |
+| 11.3, 12: perft 151, 55, 8,285 | yes | guard |
+| 11.3, 12: "95 of the 151 first moves win at once" | no | guard: 95 win by escape, and `10f1a` also ends the game (Gote has no legal move), so 96 win at once (F36) |
+| 11.3, 13: `10c12h` wins, `10c12a` does not | yes | guard |
+| 11.3, 14: draw at the twelfth move; the escape that repeats wins | yes | guard |
+| 11.3, 15: no legal move, Sente loses | yes | guard; the general fact by proof (`immobile_no_legal`, `immobile_list`) |
+| 11.3, 16: `10j10i`, `10j10h` illegal under both win rules; `10j10g+` legal by default | yes | guard, all four settings; the same position without the Gote king by proof (`f30_capture_illegal`); the rule behind it by proof (`emperor_to_empty`, `emperor_capture`) |
 
 ## Results
 
@@ -218,6 +275,15 @@ captures, conversions and endings are reached.
    adopted it. The same-piece statement of 0.4 needed a proof over every
    generator: each lists its captured squares by strictly increasing distance
    from the start square, except the lion igui of two adjacent pieces.
+5. **The 7.3 restatement** (v0.4.1) is a statement about all positions, so it
+   could not be evaluated. It compares the position after the emperor's move
+   with the same position holding an ordinary piece on the destination. Every
+   generator sees that square only through "may capture" and "may displace"
+   (colour, spirit piece, unpromoted go-between), except the order rule of a
+   two-piece lion igui (10.3), which looks at spirit groups. The way out was to
+   show that whether a lion igui captures on a square does not depend on the
+   order rule (`lionIgui_captures`), which needed a small geometry lemma
+   (two king steps stay within the lion's 24 squares).
 
 ## Sorry and native_decide
 

@@ -14,6 +14,7 @@ import Proofs.Immobile
 import Proofs.SamePiece
 import Proofs.Parse
 import Proofs.V04
+import Proofs.V041
 
 namespace Maka
 
@@ -94,5 +95,13 @@ namespace Maka
 #print axioms f30_by_spirit_only
 #print axioms f30_capture_illegal
 #print axioms f31_no_dark_spirit
+-- RULES.md v0.4.1: the proof targets (7.3 restated, 7.2 group counts)
+#print axioms lionIgui_captures
+#print axioms threatens_all
+#print axioms emperor_rule
+#print axioms emperor_to_empty
+#print axioms emperor_capture
+#print axioms group_le
+#print axioms group_eq
 
 end Maka

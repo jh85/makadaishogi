@@ -12,7 +12,12 @@ edited.
 * F30–F35 were found in version 0.4, in a second pass over the sections that
   changed (3.1, 3.2, 4, 5, 6.3, 7.2–7.4, 8, 8.3, 9.3, 9.4, 10.1–10.3, 11,
   Appendices B and D) and over `Specification.md` 9.7. They are listed most
-  serious first, after F29.
+  serious first, after F29. Version 0.4.1 (2026-12-02) answers them; each
+  ends with its **Status (v0.4.1)**.
+* F36 was found in version 0.4.1, in a third pass over the passages that
+  changed (4, 7.2, 7.3, 11, Appendix B items 18–19, Appendix D) and over
+  `Specification.md` 9.7. The same pass proved the three statements that
+  version 0.4.1 adds to 7.2 and 7.3 ("Proof targets of version 0.4.1").
 
 Kinds:
 
@@ -31,18 +36,19 @@ suggested fix. Every example is a regression test in
 `Proofs/`. Squares are written as in RULES.md; "board" positions put the
 listed ranks on an otherwise empty board.
 
-Status: of F1–F29, 28 are resolved by version 0.4 and one (F3) in part.
-None of the rules of version 0.4 differs from the model's readings, so the
-only change to the model is the 9-digit limit of the move number (F9). F30
-and F31 are false explanatory sentences of version 0.4; the rules they
-explain are unaffected. A fix that changes a rule needs a decision by the
-authors of RULES.md; the suggestions are only proposals.
+Status: of F1–F29, 28 are resolved by version 0.4 and F3 by version 0.4.1.
+F30–F35 are resolved by version 0.4.1. None of the rules of versions 0.4 and
+0.4.1 differs from the model's readings, so the only change to the model is
+the 9-digit limit of the move number (F9). F36 is open: a wrong count in the
+explanation of example 12 of 11.3; the three test values there are right.
+A fix that changes a rule needs a decision by the authors of RULES.md; the
+suggestions are only proposals.
 
-| # | Kind | Section | Subject | Status (v0.4) |
+| # | Kind | Section | Subject | Status (v0.4.1) |
 |---|---|---|---|---|
 | F1 | C | 10.3 | "Same move iff same position" fails across pieces | resolved |
 | F2 | C | 6.3, 7.2, 7.4, 4 | Can a Buddhist spirit or teaching king capture an unpromoted go-between by igui? | resolved |
-| F3 | C | 7.2 | "A Buddhist spirit or teaching king never disappears" is false | in part (F31) |
+| F3 | C | 7.2 | "A Buddhist spirit or teaching king never disappears" is false | resolved |
 | F4 | C | 9.1, 9.2, 9.3 | A winning move that is also the fourth occurrence | resolved |
 | F5 | C | 9.2, 9.3 | No royal piece and no legal move in the same set-up position | resolved |
 | F6 | R | 9.4, 7.3, 9.1 | Is the end of the game part of "legal move" in "can capture"? | resolved |
@@ -69,14 +75,15 @@ authors of RULES.md; the suggestions are only proposals.
 | F27 | E | Spec 7.5, 4 table | `+` and the go-between in the specification | resolved |
 | F28 | R | 10.2, 7.2 | "The piece captured last decides a conversion" when only one spirit piece is captured | resolved |
 | F29 | E | 3.2, 7.4 | "Odori pieces" include the lion and lion dog | resolved |
-| F30 | C | 7.3, 9.4 | The emperor's departure opens a line: the 7.3 explanation is not exact | open |
-| F31 | C | 7.2 | "A spirit piece of the same group appears" is false for two spirit pieces and for exempt pieces | open |
-| F32 | R | 11.1 | Perft: is a move that ends the game before the last ply counted? | open |
-| F33 | E | 11.2, 11.3 | Test values marked as checked by one implementation are now checked by two | open |
-| F34 | E | header, D, Spec 9.7 | "Version 0.4 resolves the 29 findings" | open |
-| F35 | E | 4 | "A spirit piece on an intermediate square" means an enemy one | open |
+| F30 | C | 7.3, 9.4 | The emperor's departure opens a line: the 7.3 explanation is not exact | resolved |
+| F31 | C | 7.2 | "A spirit piece of the same group appears" is false for two spirit pieces and for exempt pieces | resolved |
+| F32 | R | 11.1 | Perft: is a move that ends the game before the last ply counted? | resolved |
+| F33 | E | 11.2, 11.3 | Test values marked as checked by one implementation are now checked by two | resolved |
+| F34 | E | header, D, Spec 9.7 | "Version 0.4 resolves the 29 findings" | resolved |
+| F35 | E | 4 | "A spirit piece on an intermediate square" means an enemy one | resolved |
+| F36 | C | 11.3 | Example 12: 96 first moves end the game, not 95 | open |
 
-Totals for F1–F29: 6 C, 5 G, 6 R, 12 E. F30–F35: 2 C, 1 R, 3 E. F1–F23, F28 and F29 are about
+Totals for F1–F29: 6 C, 5 G, 6 R, 12 E. F30–F35: 2 C, 1 R, 3 E. F36: 1 C. F1–F23, F28 and F29 are about
 RULES.md alone; F24–F27 are differences between RULES.md and Specification.md. The sections
 "Comparison with Specification.md" and "Appendix B" at the end list what was
 compared and found to agree.
@@ -177,6 +184,8 @@ unless the capturing piece is exempt; a move that captures several spirit
 pieces leaves one."
 
 **Status (v0.4): resolved in part.** v0.4 replaces the sentence, and its second half is true, but its first half is again false: see F31.
+
+**Status (v0.4.1): resolved** (7.2): the two groups are defined, and the consequence of rule 2 is restated exactly. Both of its claims are proved: no move raises the number of pieces of a group (`group_le`), and a legal move that captures exactly one spirit piece with a piece that is not exempt leaves both numbers unchanged (`group_eq`; Proofs/V041.lean).
 
 ### F4 (C): A winning move that is also the fourth occurrence
 
@@ -291,7 +300,7 @@ actually move in (as in 9.1, condition 4).
 **Fix.** "… in the position after the move (after conversion and promotion),
 the opponent cannot capture the piece on the emperor's destination …".
 
-**Status (v0.4): resolved** (7.3): the test is made after steps 1–3, as in the model. Example 11 of 11.3. The new explanatory paragraphs of 7.3 are not exact: see F30.
+**Status (v0.4): resolved** (7.3): the test is made after steps 1–3, as in the model. Example 11 of 11.3. The new explanatory paragraphs of 7.3 are not exact: see F30 (resolved in v0.4.1).
 
 ### F8 (G): Repetition: does the set-up position count?
 
@@ -448,7 +457,7 @@ only in explanations (7.3, "So …") and in section 11.
 **Fix.** Define "protected" in 9.4 as above, and say "an enemy piece other than
 an emperor" in 7.3.
 
-**Status (v0.4): resolved** (9.4): "attacked" and "protected" are defined with an ordinary enemy piece, which is the model's reading (it uses a gold general). The uses in 11.1 agree (`unprotected_pawns`). The use in the 7.3 explanation does not describe the rule exactly: see F30.
+**Status (v0.4): resolved** (9.4): "attacked" and "protected" are defined with an ordinary enemy piece, which is the model's reading (it uses a gold general). The uses in 11.1 agree (`unprotected_pawns`). The use in the 7.3 explanation does not describe the rule exactly: see F30 (resolved in v0.4.1, where the restatement with these words is proved).
 
 ### F15 (R): Hook moves through the enemy camp
 
@@ -709,6 +718,14 @@ example, the emperor cannot step away from an enemy rook along the rook's
 file." And: "Such a capture can therefore be legal when the captured piece
 was protected by spirit pieces only."
 
+**Status (v0.4.1): resolved** (7.3): the explanation is now a restatement
+with "attacked" and "protected" judged with the emperor's start square empty,
+followed by the two points that need care (the opened line, the converted
+emperor). Both statements of the restatement are proved
+(`emperor_to_empty`, `emperor_capture`; "Proof targets of version 0.4.1").
+Example 16 of 11.3 is the example above with a Gote king added, so that the
+position is not a finished game under `royal`; both are regression tests.
+
 ### F31 (C): "A spirit piece of the same group appears" is false for two spirit pieces and for exempt pieces
 
 **Text.** 7.2, after rule 3: "A consequence of rule 2: when a spirit piece is
@@ -748,6 +765,10 @@ single spirit piece, a spirit piece of the same group (the dark spirit and
 Buddhist spirit form one group, the deva and teaching king the other) appears
 on the capturing piece's square …"
 
+**Status (v0.4.1): resolved** (7.2): the dark-spirit group and the deva group
+are defined, and the consequence is restated. Both of its claims are proved
+(`group_le`, `group_eq`; "Proof targets of version 0.4.1").
+
 ### F32 (R): Perft: is a move that ends the game before the last ply counted?
 
 **Text.** 11.1: "Perft(d) counts the move sequences of length d. A move that
@@ -773,6 +794,10 @@ under both readings; 95 of the 151 moves win by escape; perft 2 = 55 under
 **Fix.** Say which. For (a): "Perft(d) counts the sequences of d legal moves
 in which no move before the last ends the game. Repetition is ignored."
 
+**Status (v0.4.1): resolved** (11.1, B.18): reading (a), which the model
+takes. Example 12 of 11.3 now gives 151, 55 and 8,285, a regression test.
+Its explanation of these values has a wrong count: F36.
+
 ### F33 (E): Test values marked as checked by one implementation are now checked by two
 
 **Text.** 11.2: "The pair counts of the lion (56, 44, 12) are also derived in
@@ -796,6 +821,11 @@ but the mark "*Lean model only*" stays until another implementation checks it.
 
 **Fix.** Remove the two "Python script only" marks; keep the mark on example 11.
 
+**Status (v0.4.1): resolved** (11): every mark is removed, including the one on
+example 11, which the Python script now checks under `royal`. Which values the
+model confirms, and how, is now recorded in NOTES.md ("Section 11 of
+RULES.md"), as section 11 says.
+
 ### F34 (E): "Version 0.4 resolves the 29 findings"
 
 **Text.** RULES.md, introduction: "Version 0.4 resolves the 29 findings of
@@ -815,6 +845,15 @@ captured", not "is". Everything else in 9.7 agrees with the model and with
 "resolves the 29 findings; two explanatory sentences are corrected in
 version 0.5".
 
+**Status (v0.4.1): resolved** (introduction, Appendix D, Specification 9.7):
+each version is said to resolve its own findings, and the F3 row says it was
+made exact in 0.4.1. Specification 9.7 agrees with this file: six findings in
+the second pass (two contradictions in explanatory text, one forced reading,
+three editorial points), and its two sentences on the notation say exactly
+what `parse_iff` and `same_piece_positions` prove. Its table row on the
+converted emperor ("enemy spirit pieces do not count as protectors") is the
+second statement of `emperor_capture`.
+
 ### F35 (E): "A spirit piece on an intermediate square" means an enemy one
 
 **Text.** 4, odori: "A spirit piece (section 7.2) on an intermediate square is
@@ -828,6 +867,81 @@ decides the case, so the game is not affected.
 **Model.** Friendly pieces are always jumped.
 
 **Fix.** "An enemy spirit piece (section 7.2) on an intermediate square …".
+
+**Status (v0.4.1): resolved** (4).
+
+---
+
+## Findings on RULES.md v0.4.1
+
+### F36 (C): Example 12: 96 first moves end the game, not 95
+
+**Text.** 11.3, example 12: "Perft from this position is 151, 55 and 8,285
+for depths 1 to 3: 95 of the 151 first moves win at once and contribute
+nothing to the greater depths (section 11.1)."
+
+**Problem.** The three values are right, but 96 first moves win at once: the
+95 escapes, and `10f1a`, by which the capricorn captures the pawn on `1a`,
+Gote's only piece. Gote then has no legal move and loses (9.3). With 95 the
+arithmetic fails: 151 − 95 = 56 positions would remain, Gote has a move in
+each of them, and Perft(2) would be at least 56. With 96, 55 positions
+remain, each with one Gote move, which gives 55. F32 said "95 of the 151
+moves win by escape", which is true; the words "by escape" were lost.
+
+**Example** (regression test, example 12 in `Tests/Regression.lean`). 95 of
+the 151 first moves end the game by their own result, and after `10f1a` the
+game is over with "sente nomoves".
+
+**Model.** Not affected: Perft counts every game-ending move the same way.
+
+**Fix.** "… 95 of the 151 first moves win by escape, and `10f1a` captures
+Gote's only piece, which leaves Gote without a legal move (section 9.3).
+These 96 moves contribute nothing to the greater depths (section 11.1)."
+
+No other problem was found in the changed passages: section 4, 7.2, 7.3,
+11.1, the new and changed examples 6, 11, 12 and 16, Appendix B items 18
+and 19, Appendix D, and Specification.md 9.7. Every value and claim there
+agrees with the model (NOTES.md, "Section 11 of RULES.md") or is proved
+below.
+
+## Proof targets of version 0.4.1
+
+All three hold and are proved for every position whose board has 304 squares
+(Proofs/V041.lean). In them, "attacked" and "protected" (9.4) are
+`threatens p d f`: the side to move of `p` could capture an ordinary enemy
+piece (a gold general, as in `protects`) put on `d`, with a piece other than
+an emperor for which `f` holds. With `f` always true this is the test of 9.4
+without the opponent's emperors (`threatens_all`). "Judged with the
+emperor's start square empty" is `vacated p s`: the start square `s`
+emptied, the opponent to move.
+
+1. **7.3, first statement** (`emperor_to_empty`). For an emperor of the side
+   to move on `s` and an empty square `d ≠ s`, the move `s` → `d` is legal
+   iff `threatens (vacated p s) d (fun _ => true) = false`.
+2. **7.3, second statement, with the converted emperor** (`emperor_capture`).
+   For an enemy piece `e` on `d` that is not an unpromoted go-between, the
+   capture is legal iff
+   `threatens (vacated p s) d (fun r => !(o.win == .escape && e.spirit && r.spirit)) = false`:
+   under `escape`, when `e` is a spirit piece, enemy spirit pieces do not
+   count as protectors; every other piece counts. Both statements are cases
+   of `emperor_rule`: the pieces that count are those that could capture the
+   emperor as it stands on `d` after the move.
+3. **7.2** (`group_le`, `group_eq`). No move raises the number of pieces of a
+   base on the board (`group_le`: any move with a piece on its start square,
+   any base, so both groups). A legal move that captures exactly one spirit
+   piece, made by a piece that is not exempt, leaves the numbers of both
+   groups unchanged (`group_eq`). The third case of the sentence in 7.2, a
+   move that captures no spirit piece, is not a separate theorem: no spirit
+   piece is then captured or converted, and the moving piece keeps its base.
+
+How the 7.3 proof works: the position after the emperor's move and
+`vacated p s` with an ordinary piece on `d` differ only on `d`. Every move
+generator sees the piece on `d` only through `canLand` and `capturable`
+(colour, spirit piece, unpromoted go-between), except the order rule for
+two-piece lion igui (10.3), which looks at spirit groups. Whether a lion igui
+captures on `d` does not depend on that rule (`lionIgui_captures`). So the
+capture test gives the same answer in both positions, except that an enemy
+spirit piece cannot capture a converted emperor (`canCaptureNE_agree`).
 
 ---
 
@@ -893,6 +1007,8 @@ go-between".
 
 **Fix.** Align the specification's wording with RULES.md.
 
+**Status (v0.4): resolved** in Specification 4, 5.7 and 7.5.
+
 ### What agrees
 
 Checked by evaluation (`Proofs/Tables.lean`, `Proofs/Initial.lean`) or by
@@ -915,14 +1031,12 @@ reading, with no difference found:
   (`mirror_relations`), the promoted walkers slide where they stepped
   (`promoted_walkers_slide`).
 
-**Status (v0.4): resolved** in Specification 4, 5.7 and 7.5.
-
 ## Appendix B
 
-Which conventions of Appendix B (version 0.4) the model needs. B.1–B.9 were
+Which conventions of Appendix B (version 0.4.1) the model needs. B.1–B.9 were
 in version 0.3; the remarks on them refer to that version and are resolved.
 B.10–B.18 are new in version 0.4 and add the conventions that version 0.3
-lacked.
+lacked. B.19 is new in version 0.4.1, and B.18 changed.
 
 | | Convention | Needed? |
 |---|---|---|
@@ -937,10 +1051,11 @@ lacked.
 | B.9 | Ply limit, adjudication are engine settings | No (the model has no limit; target (j) proves that games end anyway) |
 | B.10 | Order after a move: win, repetition, no legal move | Yes (F4); the model's order |
 | B.11 | The start position counts for repetition | Yes (F8) |
-| B.12 | Emperor's test on the completed move | Yes (F7); its explanation in 7.3 is not exact (F30) |
+| B.12 | Emperor's test on the completed move | Yes (F7); its restatement in 7.3 is proved (F30; `emperor_to_empty`, `emperor_capture`) |
 | B.13 | The last captured spirit piece decides a conversion | Yes (F28) |
 | B.14 | Igui of a go-between by any igui piece; only odori captures a jumped piece | Yes (F2, F29) |
 | B.15 | "Attacked", "protected" with an ordinary enemy piece | No rule uses them; the checks of 11.1 do (F14) |
 | B.16 | The list of immobile pieces | No; it is a theorem of the model (`immobile_list`) |
 | B.17 | SFEN separators, move number, what a move parser accepts | Yes (F9, F10, F11; `parse_iff`) |
-| B.18 | Perft convention | For the checks only; it has two readings (F32) |
+| B.18 | Perft convention | For the checks only; reading (a), as the model (F32) |
+| B.19 | The two groups of spirit pieces | No rule depends on the names; the consequence in 7.2 is proved (`group_le`, `group_eq`) |

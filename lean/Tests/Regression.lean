@@ -249,7 +249,7 @@ def lionGB := board [(7, "9gb9"), (8, "9LI9")]
 #guard (legalSet esc lionGB).contains "10i10h10i"
 #guard ((legalSet esc lionGB).filter fun m => m.startsWith "10i10h" && m != "10i10h10i").isEmpty
 
-/-! ## RULES.md v0.4 section 11.2: igui counts -/
+/-! ## RULES.md section 11.2: igui counts -/
 
 def lionPos : Position := (parseSfen esc lionRing).toOption.get!
 def lionIgui : List Move := (legalMoves esc lionPos).filter fun m => m.src == mkSq 9 7 && m.isIgui
@@ -267,7 +267,7 @@ def dogRing := board [(4, "6pa2pa2pa6"), (5, "7pa1pa1pa7"), (6, "8papapa8"), (7,
 #guard ((legalMoves esc (parseSfen esc dogRing).toOption.get!).filter fun m =>
     m.src == mkSq 9 7 && m.isIgui).length == 56
 
-/-! ## RULES.md v0.4 section 11.3: the rule examples, SFEN text as printed there -/
+/-! ## RULES.md section 11.3: the rule examples, SFEN text as printed there -/
 
 def movesTo (o : Options) (sfen : String) (to : String) : List String :=
   match gameOf o sfen with
@@ -295,7 +295,7 @@ def ex4 := "19/19/19/19/19/19/9dsdv8/9LI9/19/19/19/19/19/19/19/19 b - 1"
 def ex5 := "19/19/19/19/19/19/9papa8/9LI9/19/19/19/19/19/19/19/19 b - 1"
 #guard (legalSet esc ex5).contains "10h10g9g10h" && !(legalSet esc ex5).contains "10h9g10g10h"
 #guard (parseMove esc (parseSfen esc ex5).toOption.get! "10h9g10g10h").isNone
--- 6 (Python only in RULES.md; confirmed here): rank before file
+-- 6: rank before file
 def ex6 := "19/19/19/19/19/19/9pa9/8paLI9/19/19/19/19/19/19/19/19 b - 1"
 #guard (legalSet esc ex6).contains "10h10g11h10h" && !(legalSet esc ex6).contains "10h11h10g10h"
 #guard (parseMove esc (parseSfen esc ex6).toOption.get! "10h11h10g10h").isNone
@@ -317,7 +317,7 @@ def ex10 := "19/19/19/19/19/19/19/9gb9/9LI9/19/19/19/19/19/19/19 b - 1"
 #guard (legalSet esc ex10).contains "10i10g" && (legalSet esc ex10).contains "10i10h10i"
 #guard sfenAfter esc ex10 ["10i10g"] == "19/19/19/19/19/19/9LI9/9gb9/19/19/19/19/19/19/19/19 w -"
 #guard ((legalSet esc ex10).filter fun m => m.startsWith "10i10h" && m != "10i10h10i").isEmpty
--- 11 (Lean only in RULES.md): legal under escape, illegal under royal
+-- 11: legal under escape, illegal under royal
 def ex11 := "18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1"
 #guard (legalSet esc ex11).contains "10p10h+" && (legalSet escCap ex11).contains "10p10h+"
 #guard !(legalSet roy ex11).contains "10p10h" && !(legalSet royCap ex11).contains "10p10h"
@@ -325,6 +325,12 @@ def ex11 := "18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1"
 -- 12
 def ex12 := "18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1"
 #guard outcome esc ex12 ["10f11g"] == "sente escape" && outcome esc ex12 ["10f12f"] == "ongoing"
+-- perft (11.1, reading (a) of F32): 151, 55, 8,285. 95 first moves escape, and `10f1a` takes
+-- Gote's only piece, so Gote has no legal move: 96 first moves end the game (F36).
+def ex12Pos : Position := (parseSfen esc ex12).toOption.get!
+#guard [1, 2, 3].map (perft esc ex12Pos) == [151, 55, 8285]
+#guard ((legalIn esc ex12Pos).filter fun m => (playMove esc ex12Pos m).result.isSome).length == 95
+#guard outcome esc ex12 ["10f1a"] == "sente nomoves"
 -- 13
 def ex13 := "18pa/19/9HM9/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
 #guard outcome esc ex13 ["10c12h"] == "sente escape" && outcome esc ex13 ["10c12a"] == "ongoing"
@@ -342,6 +348,11 @@ def ex15a := "LC18/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
 def ex15b := "18RH/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
 #guard [ex15a, ex15b].all fun e => legalSet esc e == [] && outcome esc e == "gote nomoves" &&
   outcome escCap e == "gote nomoves"
+-- 16 (v0.4.1): the emperor on 10j screens the rook on 10p from 10i and 10h
+def ex16 := "18ki/19/19/19/19/19/9dv9/9ds9/19/9+KI9/19/19/19/19/19/9ro9 b - 1"
+#guard allOptions.all fun o => outcome o ex16 == "ongoing" &&
+  ["10j10i", "10j10h", "10j10h+"].all fun mv => !(legalSet o ex16).contains mv
+#guard (legalSet esc ex16).contains "10j10g+"
 
 /-! ## Findings on RULES.md v0.4 -/
 
