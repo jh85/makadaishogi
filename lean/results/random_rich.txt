@@ -1,0 +1,12 @@
+escape/camp: 10748 sample positions; symmetry failures 0; same-position pairs: same piece 0, different pieces 601
+  game ends: [S:escape×28, G:nomoves×36, S:nomoves×25, G:escape×27, cutoff×44]
+  invariant failures: []
+escape/capture: 12924 sample positions; symmetry failures 0; same-position pairs: same piece 0, different pieces 766
+  game ends: [cutoff×58, G:nomoves×37, S:nomoves×32, S:escape×16, G:escape×17]
+  invariant failures: []
+royal/camp: 7826 sample positions; symmetry failures 0; same-position pairs: same piece 0, different pieces 552
+  game ends: [G:royal×80, S:royal×80]
+  invariant failures: []
+royal/capture: 7749 sample positions; symmetry failures 0; same-position pairs: same piece 0, different pieces 563
+  game ends: [S:royal×75, G:royal×84, cutoff×1]
+  invariant failures: []

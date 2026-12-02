@@ -1,0 +1,18 @@
+after 9k9j 19f19g 10l4f 19g19h: laeasttiircosigodskidvgosicoirtisteala/rc1cs1om1rdflbtdebtflcl1cc1cs1rc/1or1ab1ew1bbphlikrbb1ew1ab1or1/dn1kn1vo1fdsdguldwrbdfd1vo1kn1dn/rorhsmsfvmbidhdkhmfkcadkdhbivmsfsmlcro/1papapapapapapapapapapapapapaFKpapapa/5gb7gb5/pa18/19/5GB4PA2GB5/PAPAPAPAPAPAPAPAPAPA1PAPAPAPAPAPAPAPA/ROLCSMSFVMBIDHDKCA1HMDKDHBIVMSFSMRHRO/DN1KN1VO1FDBDWRLDGUSDFD1VO1KN1DN/1OR1AB1EW1BBKRLIPHBB1EW1AB1OR1/RC1CS1CC1CLFLBTDEBTFLRD1OM1CS1RC/LAEASTTIIRCOSIGODVKIDSGOSICOIRTISTEALA b -, status none
+  4f4g: result S, Gote can capture: false
+  4f4h: result S, Gote can capture: false
+  4f4i: result S, Gote can capture: false
+  4f4j: result S, Gote can capture: false
+  4f5g: result -, Gote can capture: true
+  4f6h: result -, Gote can capture: true
+  4f7i: result S, Gote can capture: false
+  4f8j: result S, Gote can capture: false
+  4f9k: result S, Gote can capture: false
+  4f10l: result S, Gote can capture: false
+  4f3g: result -, Gote can capture: true
+  4f2h: result S, Gote can capture: false
+  4f1i: result S, Gote can capture: false
+  escape/camp: winning moves 4f10l 4f1i 4f2h 4f4g 4f4h 4f4i 4f4j 4f7i 4f8j 4f9k
+  escape/capture: winning moves 4f10l 4f1i 4f2h 4f4g 4f4h 4f4i 4f4j 4f7i 4f8j 4f9k
+  royal/camp: winning moves 
+  royal/capture: winning moves 

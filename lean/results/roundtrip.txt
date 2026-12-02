@@ -1,0 +1,2 @@
+results/sample_positions_start.txt (in chunks): 13798 positions, 1749204 legal moves, 0 failures
+results/sample_positions_rich.txt (in chunks): 39247 positions, 6622575 legal moves, 0 failures

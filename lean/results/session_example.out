@@ -1,0 +1,20 @@
+ok
+ok
+status ongoing
+ok 4f5g
+status ongoing
+ok
+ok 4f4g
+status win sente escape
+legal
+ok
+perft 6241
+bypiece AB:8 BB:2 BD:2 CC:3 CL:1 CO:2 DH:6 DN:2 EA:2 EW:6 FL:2 GB:6 GU:2 IR:4 KR:1 LD:3 OR:2 PA:17 RC:2 RD:1 ST:4 WR:1
+ok
+ok
+legal 10h10f 10h10g 10h10i 10h10j 10h11f 10h11g 10h11h 10h11i 10h11j 10h12f 10h12g 10h12h 10h12i 10h12j 10h8f 10h8g 10h8i 10h8j 10h9f 10h9g 10h9h10h 10h9i 10h9j 8h10f 8h10j 8h11e 8h11h 8h11k 8h5e 8h5h 8h5k 8h6f 8h6h 8h6j 8h7g 8h7h 8h7i 8h8e 8h8f 8h8g 8h8i 8h8j 8h8k 8h9g 8h9h8h 8h9i
+dupcheck 10h9h10h=8h9h8h
+ok
+ok
+status draw noroyal
+legal

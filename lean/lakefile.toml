@@ -1,0 +1,18 @@
+name = "maka"
+version = "0.1.0"
+defaultTargets = ["maka-lean", "Tests", "Proofs"]
+
+[[lean_lib]]
+name = "Maka"
+
+[[lean_lib]]
+name = "Tests"
+globs = ["Tests.+"]
+
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs.+"]
+
+[[lean_exe]]
+name = "maka-lean"
+root = "Main"

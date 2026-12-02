@@ -1,0 +1,21 @@
+diagram equals SFEN: true
+SFEN round trip: true (true)
+rotation symmetric: true
+Maka.Color.sente: 96 pieces, 50 kinds, counts differing from 3.2: []
+Maka.Color.gote: 96 pieces, 50 kinds, counts differing from 3.2: []
+Maka.Color.sente to move: 79 legal moves, 0 capture, 0 change kind
+  by piece: PA 17, GB 6, EA 2, ST 4, IR 4, CO 2, FL 2, CL 1, RD 1, CC 3, EW 6, BB 2, AB 8, OR 2, RC 2, DH 6, LD 3, KR 1, GU 2, WR 1, BD 2, DN 2
+  lion dog: 10m10j 10m13j 10m7j
+Maka.Color.gote to move: 79 legal moves, 0 capture, 0 change kind
+  by piece: PA 17, GB 6, EA 2, ST 4, IR 4, CO 2, FL 2, CL 1, RD 1, CC 3, EW 6, BB 2, AB 8, OR 2, RC 2, DH 6, LD 3, KR 1, GU 2, WR 1, BD 2, DN 2
+  lion dog: 10d10g 10d13g 10d7g
+legal moves under escape/camp: 79
+legal moves under escape/capture: 79
+legal moves under royal/camp: 79
+legal moves under royal/capture: 79
+pawns not protected by a friendly piece: [4f, 16f, 4k, 16k]
+CA: [9e(ca) colour 0, 11l(CA) colour 1]
+BI: [6e(bi) colour 1, 14e(bi) colour 1, 6l(BI) colour 0, 14l(BI) colour 0]
+FD: [7d(fd) colour 1, 13d(fd) colour 1, 7m(FD) colour 0, 13m(FD) colour 0]
+pawn ranks: [f, k], go-between ranks: [g, j]
+empty ranks: [h, i]

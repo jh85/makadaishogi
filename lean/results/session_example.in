@@ -1,0 +1,21 @@
+options escape camp
+position startpos moves 9k9j 19f19g 10l4f 19g19h
+status
+play 4f5g
+status
+position startpos moves 9k9j 19f19g 10l4f 19g19h
+play 4f4g
+status
+legal
+position startpos
+perft 2
+bypiece
+options escape capture
+position sfen 19/19/19/19/19/19/19/9LIpaLD7/19/19/19/19/19/19/19/19 b - 1
+legal
+dupcheck
+options royal camp
+position sfen 19/19/19/19/19/19/19/9LIpaLD7/19/19/19/19/19/19/19/19 b - 1
+status
+legal
+quit

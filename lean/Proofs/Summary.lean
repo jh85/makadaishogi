@@ -1,0 +1,83 @@
+/-
+The axioms each main theorem depends on. `lake env lean Proofs/Summary.lean`
+prints them; the output is kept in results/axioms.txt.
+-/
+import Proofs.Tables
+import Proofs.Initial
+import Proofs.Pawns
+import Proofs.Invariants
+import Proofs.Notation
+import Proofs.ShortWins
+import Proofs.Termination
+import Proofs.Results
+import Proofs.Immobile
+
+namespace Maka
+
+-- (a) resolution
+#print axioms board_by_set
+#print axioms resolution_shape
+#print axioms resolution_mover
+-- (b) results
+#print axioms play_win_first
+#print axioms status_result
+#print axioms legal_after_end
+#print axioms royal_static_only_setup
+-- (c) notation
+#print axioms written_injective
+#print axioms legal_written_injective
+#print axioms parse_legal
+#print axioms same_position_two_moves
+-- (d) SFEN
+#print axioms start_parses
+#print axioms parseSfen_size
+-- (e) can capture
+#print axioms canCapture_eq
+#print axioms emperorSafe_def
+-- (f) invariants
+#print axioms camp_invariant
+#print axioms promotion_final
+#print axioms promoted_moves_nonempty
+#print axioms valid_invariant
+#print axioms gb_not_displaced
+#print axioms lion_not_displacing
+#print axioms spirit_no_spirit
+#print axioms count_le
+#print axioms spirit_claim_false
+-- (g) short wins
+#print axioms no_early_escape
+#print axioms line_escape_camp
+#print axioms line_escape_capture
+#print axioms line_royal
+-- (h) tables
+#print axioms base_complete
+#print axioms base_count
+#print axioms codes_ok
+#print axioms piece_counts
+#print axioms camp_classes
+#print axioms promoting_counts
+#print axioms promoted_walkers_slide
+#print axioms promoted_golds
+#print axioms walkers_distinct
+#print axioms walkers_distinct_if_boar_FLR
+#print axioms mirror_relations
+#print axioms asymmetric_kinds
+-- (i) initial position
+#print axioms diagram_eq_sfen
+#print axioms start_symmetric
+#print axioms start_counts
+#print axioms start_ranks
+#print axioms start_colours
+#print axioms start_moves
+#print axioms start_quiet
+#print axioms start_lion_dog
+#print axioms unprotected_pawns
+-- (j) termination
+#print axioms game_terminates
+#print axioms game_terminates_sfen
+-- (k) immobile pieces
+#print axioms immobile_no_moves
+#print axioms immobile_no_legal
+#print axioms immobile_list
+
+end Maka
