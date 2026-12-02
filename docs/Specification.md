@@ -2,7 +2,7 @@
 
 Step 1 of the project: rule collection, following the recent version of the Takami laboratory.
 
-English translation of the Japanese specification (document revision 58, 2026-12-01). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md`.
+English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4), which is normative where the two files differ.
 
 ## 1. Purpose of this document
 
@@ -41,7 +41,7 @@ The figures that v0.2 could not read were opened in a browser and read: Fig. 3 o
 | File, rank | 筋, 段 | Column and row of the board |
 | Walker | 歩き駒 | A piece that only steps one square |
 | Runner | 走り駒 | A sliding piece |
-| Odori piece | 踊り駒 | A piece that moves by odori |
+| Odori piece | 踊り駒 | One of the 12 kinds of the odori group (section 3). Ten of them move by odori; the lion and lion dog have moves of their own (section 5) |
 | Odori | 踊り | "Dance": a move of exactly n squares made as n single steps, which can jump pieces and capture the enemy pieces it passes (section 5.1) |
 | Igui | 居喰い | Capturing without moving (sections 5.2 and 5.3) |
 | Non-promoting | 不成 | A piece with no promoted form |
@@ -54,11 +54,11 @@ Directions are written from the point of view of the piece's owner: `F` forward,
 
 ## 2. Board and initial set-up
 
-The board has 19 files and 16 ranks. There are 50 kinds of pieces and 96 pieces per side, 192 in all (A, IIARS15). Four empty ranks separate the two rows of pawns and two empty ranks separate the go-betweens (A, Blog 04 posts 245 and 247).
+The board has 19 files and 16 ranks. There are 50 kinds of pieces and 96 pieces per side, 192 in all (A, IIARS15). Four ranks separate the two rows of pawns. The go-betweens stand on the outer two of them, and the two empty ranks in the middle separate the go-betweens (A, Blog 04 posts 245 and 247).
 
 The arrangement of the seven ranks of each side was read from Fig. 3 of IIARS15 and from the initial set-up diagram of the laboratory software shown in Nawaten2024 (A). The two diagrams agree. They differ from Fig. 1 of PDF2017 in exactly one point: on rank `n` the evil wolf and the blind bear are exchanged. In the recent version the evil wolves stand on files 14 and 6 and the blind bears on files 12 and 8. This arrangement also agrees with the following statements in the text.
 
-- The opposing capricorns, bishops and flying dragons stand on squares of opposite colour and can never capture each other (IIARS15). This holds on a board 16 ranks deep and fails on one 19 ranks deep.
+- The opposing capricorns, bishops and flying dragons stand on squares of opposite colour and can never capture each other while they stay unpromoted and unconverted (IIARS15). This holds on a board 16 ranks deep and fails on one 19 ranks deep.
 - In the initial position no piece attacks the square in front of the side flier, and that square is attacked first (IIARS15). Nawaten2024 likewise says that no piece at all protects the pawns on Pf and Df (`16f` and `4f` in this document). A calculation confirms it: the only pawns not protected by a friendly piece are the two in front of the side fliers, and the diagonal of the opponent's free king points exactly at them.
 
 The table shows Sente's seven ranks. Columns are files (19 on Sente's left, 1 on Sente's right) and rows are SFEN ranks (`p` is Sente's back rank). Gote's set-up is the same rotated by 180°. Gote occupies ranks `a`–`g`, and the two central ranks `h` and `i` are empty.
@@ -215,7 +215,7 @@ The details are as follows. Entries with confidence C or D are provisional.
 | King, drunk elephant, dark spirit, deva | Promote to emperor, prince, Buddhist spirit and teaching king on entering the enemy camp | A. They are in the table |
 | A piece that captures a dark spirit, Buddhist spirit, deva or teaching king | The capturing piece becomes a Buddhist spirit or a teaching king (the rule of PDF2017 is kept) | B. The recent publications do not mention it |
 | Promoting a second time | A promoted piece never promotes again, except for the change into Buddhist spirit or teaching king | C. Shogitter |
-| Pieces that can no longer move | Allowed. Pawn, lance and knight become gold generals the moment they enter the enemy camp, so only pieces such as a free stone or free iron that has reached the far rank become immobile | C |
+| Pieces that can no longer move | Allowed. Pawn, lance and knight become gold generals the moment they enter the enemy camp, so in a game only a free stone or free iron on the far rank, or a left or right chariot in its far corner, becomes immobile. `RULES.md` section 8.3 has the exact list | C |
 
 ## 5. Special pieces
 
@@ -227,7 +227,7 @@ The lion and the lion dog cannot capture by moving. They capture only by igui (A
 - Friendly pieces on the way are jumped (B, PDF2017 note 8).
 - Except for the lion dog and the lion, the piece can land only on the square exactly two, or exactly three, squares away (B). If that square holds a friendly piece, the move is not possible.
 - Whether an enemy piece on the way can be jumped without being captured is unknown. The provisional rule is that the mover chooses, for each such piece, to capture it or to jump it (D).
-- A piece cannot land on a square that holds a go-between. It can jump over the go-between and capture it (section 5.7).
+- A piece cannot land on a square that holds an enemy unpromoted go-between. It can jump over the go-between and capture it (section 5.7).
 
 ### 5.2 Lion (`LI`)
 
@@ -254,7 +254,7 @@ The lion and the lion dog cannot capture by moving. They capture only by igui (A
 
 ### 5.5 Dark spirit (`DS`), deva (`DV`), Buddhist spirit and teaching king
 
-- The four kinds dark spirit, Buddhist spirit, deva and teaching king cannot capture one another (A, Blog 04 posts 229 and 231). They can be jumped over by odori (C, Blog 02 post 58).
+- The four kinds dark spirit, Buddhist spirit, deva and teaching king cannot capture one another (A, Blog 04 posts 229 and 231). A Buddhist spirit or teaching king can leap over them (C, Blog 02 post 58). Pieces of other kinds capture them like any piece, including by an odori capture, and are then converted.
 - The dark spirit promotes to Buddhist spirit and the deva to teaching king on entering the enemy camp (A, table in Nawaten2024).
 - A piece that captures a dark spirit or a Buddhist spirit becomes a Buddhist spirit, and a piece that captures a deva or a teaching king becomes a teaching king, whatever kind of piece it is and wherever it happens (B). Because the king no longer decides the game, no exception is made when the capturing piece is a king or a drunk elephant (D).
 - The movements of the dark spirit and the deva were revised in spring 2018; they can now also step straight back (A, section 3).
@@ -271,7 +271,7 @@ The lion and the lion dog cannot capture by moving. They capture only by igui (A
 ### 5.7 Go-between (`GB`)
 
 - It steps one square forward, backward, left or right (B). On entering the enemy camp it promotes to free goer, which slides forward, backward, left and right (promotion: A, table in Nawaten2024; movement: B).
-- No piece can move onto the square of a go-between. A go-between can be captured only by the igui of a lion or lion dog, or by an odori piece jumping over it (A, Nawaten2024). At the time of IIARS15 only igui was allowed, and jumping was under consideration.
+- No piece can move onto the square of an enemy unpromoted go-between. A go-between can be captured only by the igui of a lion or lion dog, or by a piece that passes over it with an odori move (A, Nawaten2024). The Buddhist spirit and teaching king have the same igui, and this document lets them capture a go-between with it as well (D). At the time of IIARS15 only igui was allowed, and jumping was under consideration.
 - Once promoted to free goer it can be captured normally (A, Blog 04 post 229).
 
 ### 5.8 Knight, kirin and phoenix
@@ -336,7 +336,7 @@ Details when `capture` is selected. Only the timing follows Shogitter; the promo
 - Five kinds do not promote: lion, lion dog, free king, dragon king, dragon horse (PDF2017). In Shogitter the lion and lion dog also promote, and the kirin and phoenix promote to other pieces; those promoted pieces do not exist in this specification, so that is not adopted. The kirin promotes to lion and the phoenix to lion dog.
 - A capture made by jumping over a piece with odori counts as a capturing move. A hook mover or capricorn that captures with its first move stops there and promotes.
 - The rule that a piece capturing a dark spirit, Buddhist spirit, deva or teaching king becomes a Buddhist spirit or teaching king is the same as under the default.
-- A pawn, lance or knight that reaches the far rank without capturing can no longer move. This is allowed (as in Shogitter).
+- A pawn, lance, stone general or iron general that reaches the far rank without capturing, or a knight that reaches one of the last two ranks, can no longer move. This is allowed (as in Shogitter).
 - When the winning condition is `escape`, the deciding pieces are the five non-promoting kinds. The hook mover and capricorn promote to gold general and are not included.
 
 Promotion on capture is not written in the old documents as a rule for all pieces. The only description of the timing of promotion is the entry for the dark spirit in 象戯圖 (a piece that captures a dark spirit becomes a Buddhist spirit, whether inside or outside the enemy camp); nothing is written for the other pieces (PDF2017, section 6). Shogitter and Japanese Wikipedia say that every piece must promote when it captures, and neither gives a source. English Wikipedia gives as its main rule that promotion is compulsory only when the captured piece is a promoted piece, and notes that compulsory promotion on every capture is the version of TSA and Japanese Wikipedia. PDF2017 considered this method and rejected it because runners and odori pieces would turn into gold generals after a single attack.
@@ -355,7 +355,7 @@ The conventions of the daishogi repository (two-letter codes, four fields) are e
 - **Coordinates**: files are numbered 1–19 from Sente's right. A square is the file number followed by the rank letter. Sente's king is on `10p` and Gote's king on `10a`.
 - **Pieces**: always two letters, uppercase for Sente and lowercase for Gote. A promoted piece is `+` followed by the code of the piece it promoted from.
 - **Side to move**: `b` is Sente, `w` is Gote.
-- **Third field**: always `-`, because the 先獅子 rule is not used. Under the provisional rules both promotion and the result of the game depend only on where the pieces stand, so no extra state is needed. If the escape were restricted to "the move after entering" (section 6), the square of the piece that has just entered the enemy camp would be written here.
+- **Third field**: always `-`, because the 先獅子 rule is not used. Under the provisional rules both promotion and the result of the game depend only on where the pieces stand (repetition aside), so no extra state is needed. If the escape were restricted to "the move after entering" (section 6), the square of the piece that has just entered the enemy camp would be written here.
 - **Move number**: informational. It is not used by the rules or for repetition.
 
 ### 7.2 New piece codes (21 kinds)
@@ -442,7 +442,7 @@ The USI format of daishogi is generalized by listing the squares of captured pie
 | `<from><to>` | An ordinary move or capture. Also an odori move that jumps the pieces on its way without capturing | `10k10j`, `9m9j` |
 | `<from><captured square…><to>` | An odori piece moves and captures enemy pieces on intermediate squares | `9m9l9j` (the Guardian of the Gods captures the piece on `9l` and lands on `9j`) |
 | `<from><captured square…><from>` | Igui. Up to two squares for the lion, up to three for the lion dog | `10n10m11l10n` |
-| Trailing `+` | The piece promotes on this move. Promotion is compulsory, so the mark is informational | `14g14f+` (a go-between enters the enemy camp and becomes a free goer) |
+| Trailing `+` | The piece changes kind on this move, by promotion or by conversion (section 5.5). Both are compulsory, so the mark is informational | `14g14f+` (a go-between enters the enemy camp and becomes a free goer) |
 
 The hook mover and capricorn are written `<from><to>` without the corner square. They can capture only on the square where they land, so different routes give the same result.
 
@@ -570,7 +570,7 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 |---|---|---|---|
 | 13 | Range and number of pieces for igui | The squares reachable by odori. Up to two pieces on one path for the lion, up to three on one line for the lion dog | A reading that limits igui to adjacent squares (Blog 04 post 229) |
 | 14 | Can the lion and lion dog jump over enemy pieces when moving? | Yes | Not in the recent publications |
-| 15 | Can odori jump an enemy piece on the way without capturing it? | The mover chooses. The same holds when jumping a go-between | No source decides it. The laboratory's texts consistently say that the jumped enemy piece *can* be captured and never that it must be (PDF2017 section 5.1, Blog 02 post 76, Blog 05 post 287). The dark spirit and the other three kinds are jumped without capture (Blog 02 post 58). The lion of chu shogi can also either capture or jump the piece on the way. On the other hand, post 76 also has wording in which the piece captures as it goes. If capture were compulsory there would be fewer legal moves and the move notation would be simpler |
+| 15 | Can odori jump an enemy piece on the way without capturing it? | The mover chooses. The same holds when jumping a go-between | No source decides it. The laboratory's texts consistently say that the jumped enemy piece *can* be captured and never that it must be (PDF2017 section 5.1, Blog 02 post 76, Blog 05 post 287). Blog 02 post 58 describes the dark spirit and the other three kinds being jumped without capture, which is evidence that a jump without capture exists. It is not adopted as a separate rule: a piece of another kind may capture them by odori. The lion of chu shogi can also either capture or jump the piece on the way. On the other hand, post 76 also has wording in which the piece captures as it goes. If capture were compulsory there would be fewer legal moves and the move notation would be simpler |
 | 16 | Movement of the Buddhist spirit and teaching king | Lion plus free king, lion dog plus free king. The lion and lion-dog parts capture only by igui | No description of the movement was found in the Takami laboratory's material (Fig. 4 of PDF2017 shows only the names). Lion plus free king and lion dog plus free king are from Shogitter and Wikipedia. Blog 02 post 58 reads as if these two pieces have odori movement, and post 97 ranks them above the lion and lion dog in strength, which fits. The igui-only part is this document's interpretation, obtained by adding together the recent movements of lion and lion dog as they are; it has no source |
 | 17 | Movement and role of the emperor | Movement as in PDF2017. It does not decide the game | The recent publications only show that it is the promoted king |
 | 18 | Direction of the second move of hook mover and capricorn; passing | At right angles only. No passing | The recent publications only say that the piece is moved twice in a row |
@@ -584,12 +584,36 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 ### 9.6 Properties to verify with Lean
 
 - The initial position is symmetric under a 180° rotation; each side has 96 pieces of 50 kinds; four ranks separate the pawns and two ranks separate the go-betweens.
-- The opposing capricorns, bishops and flying dragons can never reach each other (opposite colours).
+- The opposing capricorns, bishops and flying dragons can never reach each other while unpromoted and unconverted (opposite colours).
 - In the initial position the only pawns not protected by a friendly piece are the two in front of the side fliers.
 - If Gote does not defend, Sente has a win in three moves, and no win in two moves or fewer.
 - The classification by timing of promotion covers all 50 kinds without gaps (29 on entering, 14 on leaving, 7 never).
-- Promotion and the result of the game depend only on where the pieces stand (under the provisional rules for points 5 and 10).
+- Promotion and the result of the game depend only on where the pieces stand, repetition aside (under the provisional rules for points 5 and 10).
 - The definition of "attacked by an enemy piece" is not circular, including igui, odori and the emperor.
 - Among the movements of the 24 walkers, the only two that coincide are those of the go-between and the angry boar. If the angry boar stepped F, L, R, all 24 would be distinct.
 - The revised movements satisfy the mirror and rotation relations of section 3.
 - The 19 pieces that are free pieces, bat, wizard stork or mountain witch slide in exactly the directions in which the unpromoted piece stepped.
+
+### 9.7 Result of the Lean check (2026-12-02)
+
+`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolves all of them, and its Appendix D maps each finding to the change.
+
+The properties of section 9.6 hold, with these qualifications:
+
+- The capricorns, bishops and flying dragons stay apart only while unpromoted and unconverted.
+- The result depends only on the position apart from repetition.
+- "No win in fewer than three own moves" is proved for the escape win; for the other ways to end a game it is confirmed by exhaustive search of the first four plies.
+- "Attacked" and "protected" needed a definition (`RULES.md` section 9.4).
+
+The initial position has 79 legal moves, and perft from it is 79, 6,241, 510,894 and 41,823,861 for depths 1 to 4. The Lean model and an independent Python script agree on these numbers.
+
+Points decided while resolving the findings (all confidence D, none covered by a source):
+
+| Point | Rule adopted | Other reading |
+|---|---|---|
+| Igui of a go-between by a Buddhist spirit or teaching king | Allowed | Only the lion and lion dog |
+| Emperor that captures a spirit piece and is converted (`win_rule = escape` only) | The safety test is made on the converted piece, so a spirit piece protected only by spirit pieces may be captured | The test is made as if the piece were still an emperor |
+| Conversion when a spirit piece and other pieces are captured in one move | The last captured spirit piece decides | A non-spirit piece captured last prevents the conversion |
+| A winning move that repeats a position for the fourth time | The win counts | Draw |
+| Repetition | The start position counts as the first occurrence | It does not count |
+| Set-up position with no royal piece and no legal move (`royal`) | The no-royal rule is applied first | The no-legal-move rule first |
