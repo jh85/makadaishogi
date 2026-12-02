@@ -1,8 +1,10 @@
 # Notes on the Lean formalization (step 2)
 
-The executable model of `RULES.md` (header "Version 0.3, 2026-12-01"; see
-FINDINGS.md F23), the findings it produced, the computed checks and the
-proofs. Lean 4 core only (toolchain pinned in `lean-toolchain`:
+The executable model of `RULES.md`, the findings it produced, the computed
+checks and the proofs. It was written from version 0.3 (2026-12-01) and
+brought to version 0.4 (2026-12-02): all rules of version 0.4 agree with the
+model's readings, so the only change to the model is the 9-digit limit of
+the move number (10.1, F9). Lean 4 core only (toolchain pinned in `lean-toolchain`:
 `leanprover/lean4:v4.36.0`), no Mathlib, no `native_decide`, no `sorry`.
 
 ## What is here
@@ -21,7 +23,10 @@ proofs. Lean 4 core only (toolchain pinned in `lean-toolchain`:
 | `Main.lean` | `maka-lean`, the line protocol below. |
 | `Tests/Regression.lean` | `#guard` checks, run on every build: the example of every finding, the accept and reject cases of 10.1, round trips, the test values of section 11. |
 | `Proofs/` | The theorems of phase 3. `Proofs/Summary.lean` prints the axioms of each (`results/axioms.txt`). |
-| `FINDINGS.md` | The findings (29). |
+| `Proofs/SamePiece.lean` | v0.4, 10.3: two different moves of the same piece lead to different positions. |
+| `Proofs/Parse.lean` | v0.4, 10.2: the move parser accepts exactly the written forms of the legal moves, with or without `+`. |
+| `Proofs/V04.lean` | v0.4: counterexamples to two explanatory sentences (F30, F31). |
+| `FINDINGS.md` | The findings: F1–F29 on version 0.3 with their status in 0.4, F30–F35 on version 0.4. |
 | `results/` | Perft, sample positions, outputs of the checks (list below). |
 
 About 1,500 lines of model, checks and `Main.lean`, 2,300 lines of proofs
@@ -38,21 +43,21 @@ About 1,500 lines of model, checks and `Main.lean`, 2,300 lines of proofs
 lake env lean Proofs/Summary.lean > results/axioms.txt
 ```
 
-`build.sh` runs `lake build` under `nice -n 19` with `LEAN_NUM_THREADS=4`.
+`build.sh` runs `lake build` in a systemd user scope capped at 30 GB
+(`MAKA_MEM`, no swap), at `nice` 19, with `LEAN_NUM_THREADS=2`: a kernel check
+that runs away is killed alone and the rest of the machine is safe.
+`lake env lean …` for a single file should be run the same way
+(`systemd-run --user --scope -q -p MemoryMax=20G -p MemorySwapMax=0 …`).
 
-**Time and memory.** A clean build takes about 11 minutes, almost all of it
-in `Proofs/ShortWins.lean` (about 650 s, single-threaded, peak 7 GB). The
-other heavy modules are `Proofs/Pawns.lean` (90 s, 3.5 GB), `Proofs/Initial.lean`
-(55 s, 4.3 GB) and `Proofs/Immobile.lean` (20 s, 4.5 GB); lake builds them in
-parallel, so a clean build needs about 20 GB in the worst case. The first
-versions of ShortWins and Pawns needed more than 40 GB and 26 GB; the
-earlier run of this task was killed by the OOM killer there; see "What was
-hard". To protect the machine
-while experimenting, run the build in a memory-capped scope:
-
-```
-systemd-run --user --scope -q -p MemoryMax=30G -p MemorySwapMax=0 ./build.sh
-```
+**Time and memory** (v0.4, 2026-12-02, under the cap). A clean build takes
+about 20 minutes, almost all of it in `Proofs/ShortWins.lean` (about 1,020 s);
+the whole build peaks at 7 GB. The other heavy modules are `Proofs/Pawns.lean`
+(150 s), `Proofs/Initial.lean` (85 s) and `Proofs/Immobile.lean` (30 s);
+`Proofs/V04.lean` takes 25 s and 2.3 GB at most, `Proofs/SamePiece.lean` and
+`Proofs/Parse.lean` a few seconds each. `results/` takes about 80 minutes to
+regenerate, one process after another (compiled code; 14 MB at most per
+process): 66 minutes for `random rich`, 9 for `check short 4`, 2 each for
+`random start` and perft 1–4.
 
 ## The `maka-lean` protocol
 
@@ -67,7 +72,7 @@ the default options (`escape`, `camp`) and the initial position.
 | `position startpos [moves m1 m2 …]` | `ok`, or `error <reason>` (illegal move, game over before a move). |
 | `position sfen <board> [<side> [- [<n>]]] [moves m1 m2 …]` | as above; the SFEN is parsed under the current `promotion` option (10.1). |
 | `legal` | `legal m1 m2 …`: every legal move once, in the canonical form of 10.3, with `+` exactly when the piece changes kind, sorted as strings. Empty after the end of the game. |
-| `play <move>` | `ok <canonical move>` or `error illegal move <move>` / `error game over`. The move is accepted with or without `+` (also a `+` that is not due); a two-piece lion igui only in the canonical order (FINDINGS F11). |
+| `play <move>` | `ok <canonical move>` or `error illegal move <move>` / `error game over`. The move is accepted with or without `+` (also a `+` that is not due); every other string is rejected, including a two-piece lion igui in the other order (10.2; `parse_iff`). |
 | `status` | `status ongoing`, `status win <sente\|gote> <reason>` or `status draw <reason>`; reasons `escape` (9.1), `royal` (9.2, capture of the last royal piece), `noroyal` (9.2, a position without a royal piece), `nomoves` (9.3), `repetition` (9.3). |
 | `sfen` | `sfen <board> <side> -` of the current position. |
 | `transitions` | one line per legal move: `<move> <sfen of the result> <ongoing \| win … \| draw …>`, sorted; then `end`. The result is that of the move itself (9.1, 9.2), without repetition. |
@@ -89,28 +94,36 @@ sample positions).
 A move that ends the game (9.1, 9.2) is counted at the last ply and not
 expanded before it. Repetition is ignored (perft works on positions, not
 games). A position that the no-royal rule of 9.2 has already ended has no
-moves. RULES.md does not fix a perft convention; an engine that is compared
-with these numbers has to use the same one (FINDINGS, Appendix B).
+moves. RULES.md v0.4 (11.1) states a convention, but its wording allows a second
+reading in which a move that ends the game before the last ply is also
+counted (F32). The numbers of 11.1 are the same under both readings,
+because no game ends in plies 1–3 from the initial position.
 
 An example session is `results/session_example.in` with its output
 `results/session_example.out`.
 
 ## Readings the model takes
 
-Where RULES.md allows several readings, the model takes the one FINDINGS.md
-names under **Model**. The main ones:
+Version 0.4 states as rules all the readings that version 0.3 left open, and
+in each case it adopts the model's reading (FINDINGS.md, status of F1–F29):
 
-* "can capture" (9.4) uses moves legal under sections 4–8, whether or not the
-  game has ended (F6); the emperor's test and condition 4 of 9.1 are made in
-  the position after conversion and promotion (F7);
-  a `+DS`/`+DV` may capture an unpromoted go-between by igui (F2, needs a
-  decision);
-* end conditions: the result of the move (9.1, 9.2) before repetition (F4);
-  the no-royal rule before "no legal move" (F5); the start position counts for
-  repetition (F8);
+* "can capture" (9.4) uses the moves allowed by sections 4–8, whether or not
+  the game has ended (F6); the emperor's test and condition 4 of 9.1 are made
+  in the position after conversion and promotion (F7);
+* a `+DS`/`+DV` may capture an unpromoted go-between by igui (F2);
+* end conditions (9.3): after a move, the result of the move (9.1, 9.2), then
+  repetition, then "no legal move" (F4); before the first move, the no-royal
+  rule, then "no legal move" (F5); the start position counts for repetition
+  (F8). `Game.play` and `Game.status` (Maka/Game.lean) test exactly in this
+  order, for set-up positions under `escape` as well;
 * among the captured spirit pieces the last one decides a conversion (F28);
-* moves of different pieces are different moves even when they lead to the
-  same position (F1).
+* a move is identified by its written form; moves of different pieces are
+  different moves even when they lead to the same position (F1);
+* the canonical order of a two-piece lion igui is rank first (`a` to `p`),
+  then file (19 to 1) (example 6 of 11.3).
+
+One reading remains open in version 0.4: the perft convention (F32, reading
+(a) above).
 
 ## Status of the targets
 
@@ -122,8 +135,8 @@ kernel; this adds no axiom.
 | | Target | Status | Lean names |
 |---|---|---|---|
 | a | Move resolution is total and deterministic | **Proved**, by construction: `applyMove`, `playMove` and `Game.play` are total functions (no `partial`) of the options, the position and the move, and the move is a function of its written form (c). Also proved: the board after a move depends on the captured squares only as a set; the side to move alternates; the board keeps 304 squares; the mover stands on the final square with its colour. | `board_by_set`, `resolution_shape`, `resolution_mover` |
-| b | The result is one of four; the end conditions of 9 never conflict given the order of 9.3 | **Proved in part.** The four-way split is by the type (`Option Result`). 9.3 states **no** order, and two conflicts are real (F4: an escape that is the fourth occurrence; F5: no royal piece and no legal move in a set-up position). With the model's order: a winning move wins even when it repeats (`play_win_first`); a repetition is reported as such (`status_result`); a finished game offers no move (`legal_after_end`); under `royal` the no-royal rule fires only in a set-up position, never after a move (`royal_static_only_setup`). | as listed |
-| c | Written moves are unambiguous; no two emitted moves lead to the same position | **First half proved**: two moves with on-board squares and the same written form are equal (with or without `+`), so are two legal moves, and every legal move parses back from its written form. **Second half false** as stated (F1): two igui by different pieces can lead to the same position (`same_position_two_moves`). For moves of the same piece it is **tested only**: 0 cases in 53,045 sample positions (`results/random_*.txt`). | `written_injective`, `legal_written_injective`, `parse_legal`, `same_position_two_moves` |
+| b | The result is one of four; the end conditions of 9 never conflict given the order of 9.3 | **Proved in part.** The four-way split is by the type (`Option Result`). Version 0.3 stated no order, and two conflicts are real (F4: an escape that is the fourth occurrence; F5: no royal piece and no legal move in a set-up position); version 0.4 states the model's order (9.3). With it: a winning move wins even when it repeats (`play_win_first`); a repetition is reported as such (`status_result`); a finished game offers no move (`legal_after_end`); under `royal` the no-royal rule fires only in a set-up position, never after a move (`royal_static_only_setup`). | as listed |
+| c | Written moves are unambiguous; no two emitted moves lead to the same position | **Proved** in the form of version 0.4 (10.2, 10.3). Two moves with on-board squares and the same written form are equal (with or without `+`), so are two legal moves; the parser accepts a string iff it is the written form of a legal move, with or without one trailing `+` (`parse_iff`). **Two different moves of the same piece lead to different positions** (`same_piece_positions`, for every generated move; `same_piece_legal`): from the position after the move one reads off the final square and the set of captured squares, and the order of capture is fixed by the geometry except for a two-piece lion igui with both pieces adjacent to the lion, where both orders are emitted only if they convert the lion differently. Across pieces it is false (F1, `same_position_two_moves`); version 0.4 no longer claims it. | `written_injective`, `legal_written_injective`, `parse_legal`, `parseMoveChars_exact`, `parse_iff`, `same_piece_positions`, `same_piece_legal`, `same_position_two_moves` |
 | d | SFEN round trip; the parser accepts and rejects exactly what 10.1 says | **Proved for the start position** (`start_parses`, every option setting) and that the parser always yields a 304-square board (`parseSfen_size`). **Tested**: the round trip print → parse → print on all sample positions (`maka-lean roundtrip`, `results/roundtrip.txt`), and every accept and reject case of 10.1 as `#guard`s. A general proof would need the printer–parser inverse on all boards; it was not attempted (it is routine but long: the run-length encoding of empty squares and the two-letter tokens). | `start_parses`, `parseSfen_size` |
 | e | "Can capture" is well defined | **Proved.** `canCapture` and the emperor's test are defined without recursion; the emperor's test looks only at the non-emperor moves of the opponent (`emperorSafe_def`); `canCapture` equals "has a legal move in which that piece is captured" (`canCapture_eq`). | `canCapture_eq`, `emperorSafe_def` |
 | f | Invariants of reachable positions | **Proved**: under `camp` no unpromoted enter-type piece stands in its enemy camp; promotion is final and every changed piece is a valid promoted piece of table 3.3 with a non-empty movement; every piece is valid under the options; an unpromoted go-between is never displaced; lion-type pieces never displace; no spirit piece captures a spirit piece; the number of pieces never goes up. **The 7.2 claim is false** and the counterexample is proved (`spirit_claim_false`, F3). | `camp_invariant`, `promotion_final`, `promoted_moves_nonempty`, `valid_invariant`, `gb_not_displaced`, `lion_not_displacing`, `spirit_no_spirit`, `count_le`, `spirit_claim_false` |
@@ -135,7 +148,15 @@ kernel; this adds no axiom.
 
 Rotation symmetry (phase 2) is **tested only**: legal moves, the positions
 after them and their results commute with a 180° rotation plus colour swap on
-every one of the 53,045 sample positions (0 failures, `results/random_*.txt`). The proof would
+every one of the 53,045 sample positions (0 failures, `results/random_*.txt`).
+
+Test values of RULES.md v0.4 section 11, all regression tests: the counts of
+11.2 (lion 24 single and 44 two-piece igui, 56 ordered pairs, 12 pairs with
+both orders; lion dog 56), every example of 11.3 under its finding number
+or its example number, and perft 1–4 under all four settings
+(`results/perft.txt`). The two values marked as checked by one implementation
+are confirmed: example 6 by this model, example 11 under `royal` by a
+derivation by hand (FINDINGS.md F33). The proof would
 follow the plan of the Tenjiku notes (NOTES.md there, "Theorem (g)").
 
 ## Results
@@ -173,6 +194,13 @@ captures, conversions and endings are reached.
    theorem, 26 GB) and the same fix (one theorem per pawn, 3.5 GB).
    Lesson: in a large variant, state kernel checks per position and per piece,
    and prove the bridge lemmas rather than evaluating whole move lists.
+   The v0.4 work met the problem again: `f30_capture_illegal` evaluated
+   `legalMoves` in a position with an emperor, which runs the 7.3 test (a
+   move, then a scan for captures) for each of its ~300 destinations, and
+   went past 20 GB. With the bridge lemma `not_legal_of_unsafe` (a move of an
+   emperor that fails the 7.3 test is not legal), the theorem needs one 7.3
+   test and 2.3 GB. Without a memory cap this ran the machine out of memory
+   (47 GB, with other jobs running). Since then `build.sh` runs under a cap.
 2. **Lessons carried over from Tenjiku** (its NOTES.md): squares are plain
    `Nat` (no `abbrev`), so `omega` works; `DecidableEq` everywhere, no derived
    `BEq`; each generator is a top-level function; the SFEN parser and printer
@@ -184,9 +212,12 @@ captures, conversions and endings are reached.
    where RULES.md is self-referential (F6: "legal move" in "can capture" and
    the end of the game) or where an explanatory sentence is false (F3, F21) —
    an implementation that trusts the explanation diverges from the rule.
-4. **Move identity.** 10.3 defines identity by the resulting position. That
-   is false across pieces (F1) and costly to test; the model defines a move
-   by its written form, which made (c) provable.
+4. **Move identity.** Version 0.3 defined identity by the resulting position.
+   That is false across pieces (F1) and costly to test; the model defines a
+   move by its written form, which made (c) provable, and version 0.4
+   adopted it. The same-piece statement of 0.4 needed a proof over every
+   generator: each lists its captured squares by strictly increasing distance
+   from the start square, except the lion igui of two adjacent pieces.
 
 ## Sorry and native_decide
 

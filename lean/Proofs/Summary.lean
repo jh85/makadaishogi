@@ -11,6 +11,9 @@ import Proofs.ShortWins
 import Proofs.Termination
 import Proofs.Results
 import Proofs.Immobile
+import Proofs.SamePiece
+import Proofs.Parse
+import Proofs.V04
 
 namespace Maka
 
@@ -28,6 +31,11 @@ namespace Maka
 #print axioms legal_written_injective
 #print axioms parse_legal
 #print axioms same_position_two_moves
+#print axioms same_piece_positions
+#print axioms same_piece_legal
+#print axioms parseSqChars_exact
+#print axioms parseMoveChars_exact
+#print axioms parse_iff
 -- (d) SFEN
 #print axioms start_parses
 #print axioms parseSfen_size
@@ -79,5 +87,12 @@ namespace Maka
 #print axioms immobile_no_moves
 #print axioms immobile_no_legal
 #print axioms immobile_list
+-- RULES.md v0.4: counterexamples to explanatory sentences (FINDINGS.md F30, F31)
+#print axioms emperorSafe_of_legal
+#print axioms not_legal_of_unsafe
+#print axioms f30_protected
+#print axioms f30_by_spirit_only
+#print axioms f30_capture_illegal
+#print axioms f31_no_dark_spirit
 
 end Maka

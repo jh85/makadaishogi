@@ -153,11 +153,10 @@ def parseBoard (o : Options) (cs : List Char) : Except String (Array (Option Pie
   if !(rs.all (·.length == 19)) then throw "a rank does not have 19 squares"
   pure (boardOfRanks rs)
 
-/-- Move-number field: FINDINGS.md G7. RULES.md 10.1 says only that it is
-informational; the model accepts a decimal number without sign or leading
-zero (so at least 1). -/
+/-- Move-number field (10.1, v0.4; FINDINGS.md F9): a positive decimal
+integer of at most 9 digits, without sign or leading zero. -/
 def validMoveNumber (t : List Char) : Bool :=
-  !t.isEmpty && t.all Char.isDigit && t.head? != some '0'
+  !t.isEmpty && t.length ≤ 9 && t.all Char.isDigit && t.head? != some '0'
 
 def parseSfenChars (o : Options) (cs : List Char) : Except String Position := do
   let fields := (splitChars ' ' cs).filter (· ≠ [])

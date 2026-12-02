@@ -1,4 +1,4 @@
-escape/camp: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (67065 ms)
-escape/capture: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (67767 ms)
-royal/camp: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (204428 ms)
-royal/capture: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (201687 ms)
+escape/camp: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (63527 ms)
+escape/capture: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (63585 ms)
+royal/camp: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (197986 ms)
+royal/capture: game-ending moves (or positions without a legal move) by ply 1..4: [0, 0, 0, 0] (195594 ms)

@@ -101,10 +101,12 @@ def line := ["9k9j", "19f19g", "10l4f", "19g19h"]
 -- omitted fields
 #guard (parseSfen esc ("/".intercalate (List.replicate 16 "19"))).toOption.map (·.stm) == some .sente
 #guard (parseSfen esc ("/".intercalate (List.replicate 16 "19") ++ " w")).toOption.map (·.stm) == some .gote
--- F9 (not decided by 10.1): the model accepts only a decimal number without leading zero
-#guard accepts esc ("/".intercalate (List.replicate 16 "19") ++ " b - 123")
-#guard !accepts esc ("/".intercalate (List.replicate 16 "19") ++ " b - 0")
-#guard !accepts esc ("/".intercalate (List.replicate 16 "19") ++ " b - abc")
+-- F9, 10.1 v0.4: a positive decimal integer of at most 9 digits, no sign or leading zero
+def emptyB : String := "/".intercalate (List.replicate 16 "19")
+#guard accepts esc (emptyB ++ " b - 123")
+#guard accepts esc (emptyB ++ " b - 999999999")
+#guard !accepts esc (emptyB ++ " b - 1000000000")
+#guard ["0", "007", "-3", "+3", "abc", "1x"].all fun n => !accepts esc (emptyB ++ " b - " ++ n)
 
 /-! ## Round trips -/
 
@@ -246,5 +248,132 @@ def lionGB := board [(7, "9gb9"), (8, "9LI9")]
 #guard sfenAfter esc lionGB ["10i10g"] == "19/19/19/19/19/19/9LI9/9gb9/19/19/19/19/19/19/19/19 w -"
 #guard (legalSet esc lionGB).contains "10i10h10i"
 #guard ((legalSet esc lionGB).filter fun m => m.startsWith "10i10h" && m != "10i10h10i").isEmpty
+
+/-! ## RULES.md v0.4 section 11.2: igui counts -/
+
+def lionPos : Position := (parseSfen esc lionRing).toOption.get!
+def lionIgui : List Move := (legalMoves esc lionPos).filter fun m => m.src == mkSq 9 7 && m.isIgui
+#guard (lionIgui.filter (·.caps.length == 1)).length == 24
+#guard (lionIgui.filter (·.caps.length == 2)).length == 44
+-- ordered pairs (A, B): A adjacent to the lion, B adjacent to A, B not the lion's square
+#guard ((neighbours (mkSq 9 7)).flatMap fun a =>
+    ((neighbours a).filter (· != mkSq 9 7)).map fun b => (a, b)).length == 56
+-- the pairs in which both pieces are adjacent to the lion (and to each other)
+#guard ((lionIgui.filter (·.caps.length == 2)).filter fun m =>
+    m.caps.all fun t => dist (mkSq 9 7) t == 1).length == 12
+-- lion dog with enemy pieces on the first three squares in all eight directions
+def dogRing := board [(4, "6pa2pa2pa6"), (5, "7pa1pa1pa7"), (6, "8papapa8"), (7, "6papapaLDpapapa6"),
+  (8, "8papapa8"), (9, "7pa1pa1pa7"), (10, "6pa2pa2pa6")]
+#guard ((legalMoves esc (parseSfen esc dogRing).toOption.get!).filter fun m =>
+    m.src == mkSq 9 7 && m.isIgui).length == 56
+
+/-! ## RULES.md v0.4 section 11.3: the rule examples, SFEN text as printed there -/
+
+def movesTo (o : Options) (sfen : String) (to : String) : List String :=
+  match gameOf o sfen with
+  | .ok g => ((g.legal o).filter fun m => some m.dst == parseSq to).map (moveString o g.current)
+  | .error e => ["error: " ++ e]
+
+-- 1
+def ex1 := "19/19/19/19/19/19/19/9LIpaLD7/19/19/19/19/19/19/19/19 b - 1"
+#guard ["10h9h10h", "8h9h8h"].all (legalSet esc ex1).contains
+#guard sfenAfter esc ex1 ["10h9h10h"] == sfenAfter esc ex1 ["8h9h8h"]
+-- 2
+def ex2 := "19/19/19/19/19/19/19/9+DSgb8/19/19/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex2).contains "10h9h10h" && !(legalSet esc ex2).contains "10h9h"
+#guard (parseMove esc (parseSfen esc ex2).toOption.get! "10h9h").isNone
+-- 3
+def ex3 := "19/19/19/19/19/19/19/9+ds9/9+ds9/9LD9/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex3).contains "10j10i10h10j+"
+#guard sfenAfter esc ex3 ["10j10i10h10j+"] == "19/19/19/19/19/19/19/19/19/9+DS9/19/19/19/19/19/19 w -"
+-- 4
+def ex4 := "19/19/19/19/19/19/9dsdv8/9LI9/19/19/19/19/19/19/19/19 b - 1"
+#guard ["10h10g9g10h+", "10h9g10g10h+"].all (legalSet esc ex4).contains
+#guard sfenAfter esc ex4 ["10h10g9g10h+"] == "19/19/19/19/19/19/19/9+DV9/19/19/19/19/19/19/19/19 w -"
+#guard sfenAfter esc ex4 ["10h9g10g10h+"] == "19/19/19/19/19/19/19/9+DS9/19/19/19/19/19/19/19/19 w -"
+-- 5
+def ex5 := "19/19/19/19/19/19/9papa8/9LI9/19/19/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex5).contains "10h10g9g10h" && !(legalSet esc ex5).contains "10h9g10g10h"
+#guard (parseMove esc (parseSfen esc ex5).toOption.get! "10h9g10g10h").isNone
+-- 6 (Python only in RULES.md; confirmed here): rank before file
+def ex6 := "19/19/19/19/19/19/9pa9/8paLI9/19/19/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex6).contains "10h10g11h10h" && !(legalSet esc ex6).contains "10h11h10g10h"
+#guard (parseMove esc (parseSfen esc ex6).toOption.get! "10h11h10g10h").isNone
+#guard [esc, escCap].all fun o => (legalSet o ex6).contains "10h10g11h10h"  -- no royal piece: over under royal
+-- 7: exactly four moves to 9f
+def ex7 := "19/19/19/19/19/10pa8/10gb8/10pa8/10GU8/19/19/19/19/19/19/19 b - 1"
+#guard (movesTo esc ex7 "9f").length == 4
+#guard ["9i9f", "9i9h9f", "9i9g9f", "9i9h9g9f"].all (movesTo esc ex7 "9f").contains
+-- 8
+def ex8 := "19/19/19/19/19/10gb8/19/10pa8/10GU8/19/19/19/19/19/19/19 b - 1"
+#guard movesTo esc ex8 "9f" == []
+-- 9
+def ex9 := "19/19/19/19/19/10pa8/19/10ds8/10GU8/19/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex9).contains "9i9h9f+" && (legalSet esc ex9).contains "9i9f"
+#guard sfenAfter esc ex9 ["9i9h9f"] == "19/19/19/19/19/10+DS8/19/19/19/19/19/19/19/19/19/19 w -"
+#guard sfenAfter esc ex9 ["9i9f"] == "19/19/19/19/19/10GU8/19/10ds8/19/19/19/19/19/19/19/19 w -"
+-- 10
+def ex10 := "19/19/19/19/19/19/19/9gb9/9LI9/19/19/19/19/19/19/19 b - 1"
+#guard (legalSet esc ex10).contains "10i10g" && (legalSet esc ex10).contains "10i10h10i"
+#guard sfenAfter esc ex10 ["10i10g"] == "19/19/19/19/19/19/9LI9/9gb9/19/19/19/19/19/19/19/19 w -"
+#guard ((legalSet esc ex10).filter fun m => m.startsWith "10i10h" && m != "10i10h10i").isEmpty
+-- 11 (Lean only in RULES.md): legal under escape, illegal under royal
+def ex11 := "18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1"
+#guard (legalSet esc ex11).contains "10p10h+" && (legalSet escCap ex11).contains "10p10h+"
+#guard !(legalSet roy ex11).contains "10p10h" && !(legalSet royCap ex11).contains "10p10h"
+#guard sfenAfter esc ex11 ["10p10h"] == "18ki/19/19/19/19/19/9dv9/9+DS9/19/19/19/19/19/19/19/19 w -"
+-- 12
+def ex12 := "18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1"
+#guard outcome esc ex12 ["10f11g"] == "sente escape" && outcome esc ex12 ["10f12f"] == "ongoing"
+-- 13
+def ex13 := "18pa/19/9HM9/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
+#guard outcome esc ex13 ["10c12h"] == "sente escape" && outcome esc ex13 ["10c12a"] == "ongoing"
+-- 14
+def ex14 := "18ki/19/19/19/19/19/9FK9/19/19/19/19/19/19/19/19/19 b - 1"
+def cycle := ["10g10h", "1a2a", "10h10g", "2a1a"]
+#guard outcome esc ex14 (cycle ++ cycle ++ cycle.take 3) == "ongoing"
+#guard outcome esc ex14 (cycle ++ cycle ++ cycle) == "draw repetition"
+def ex14b := ["10g10h", "1a2a", "10h10g", "2a1a", "10g10h", "1a2a", "10h10g", "2a1a", "10g10h", "1a2a",
+  "10h10e", "2a1a", "10e10h"]
+#guard outcome esc ex14 ex14b == "sente escape"
+#guard outcome esc ex14 (ex14b.take 12) == "ongoing"
+-- 15
+def ex15a := "LC18/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
+def ex15b := "18RH/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1"
+#guard [ex15a, ex15b].all fun e => legalSet esc e == [] && outcome esc e == "gote nomoves" &&
+  outcome escCap e == "gote nomoves"
+
+/-! ## Findings on RULES.md v0.4 -/
+
+-- F30 (7.3): the emperor's departure opens a line. Sente emperor on 10i, Gote rook on 10k.
+def empOpen := board [(8, "9+KI9"), (10, "9ro9")]
+def empOpenPos : Position := (parseSfen esc empOpen).toOption.get!
+-- 10h is not attacked by Gote before the move, yet the emperor may not go there
+#guard !protects esc empOpenPos .gote (mkSq 9 7)
+#guard !(legalSet esc empOpen).contains "10i10h" && (legalSet esc empOpen).contains "10i11h"
+-- a dark spirit on 10h protected only by a deva on 10g: the capture still is illegal
+def empSpirit := board [(6, "9dv9"), (7, "9ds9"), (8, "9+KI9"), (10, "9ro9")]
+def empSpiritPos : Position := (parseSfen esc empSpirit).toOption.get!
+#guard protects esc empSpiritPos .gote (mkSq 9 7)
+#guard !protects esc (empSpiritPos.set (mkSq 9 6) none) .gote (mkSq 9 7)
+#guard !(legalSet esc empSpirit).contains "10i10h+"
+-- without the rook the capture is legal (example 11 of 11.3)
+#guard (legalSet esc (board [(6, "9dv9"), (7, "9ds9"), (8, "9+KI9")])).contains "10i10h+"
+
+-- F31 (7.2): "a spirit piece of the same group appears" fails twice. Example 4: the dark
+-- spirit is captured first, and no dark spirit or Buddhist spirit is left (proof: f31_no_dark_spirit).
+#guard sfenAfter esc ex4 ["10h10g9g10h+"] == "19/19/19/19/19/19/19/9+DV9/19/19/19/19/19/19/19/19 w -"
+-- under royal an exempt king captures the dark spirit, and no spirit piece appears (F19's position)
+#guard sfenAfter roy kingDS ["10g10f+"] == "18ki/19/19/19/19/9+KI9/19/19/19/19/19/19/19/19/19/19 w -"
+
+/-! ## RULES.md v0.4 10.1 and 10.2: what the parsers reject -/
+
+-- SFEN: the board cannot be omitted; no white space other than spaces; nothing after the 4th field
+#guard ["", "   ", emptyB ++ "\tb", emptyB ++ " b - 1 x"].all fun s => !accepts esc s
+#guard accepts esc (emptyB ++ " b -  1  ")
+-- moves (proof: parse_iff): only the written form of a legal move, with at most one trailing `+`
+#guard ["10k10j", "10k10j+"].all fun s => (parseMove esc startPos s).isSome
+#guard ["10k10j++", "+10k10j", "10K10J", "10k10J", "10k 10j", "10k10j ", " 10k10j", "10k", "",
+  "10k10k", "10k10j10j", "20k19k", "010k10j"].all fun s => (parseMove esc startPos s).isNone
 
 end Maka.Tests
