@@ -2,7 +2,7 @@
 
 Step 1 of the project: rule collection, following the recent version of the Takami laboratory.
 
-English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4.2), which is normative where the two files differ.
+English translation of the Japanese specification v0.4.2 (2026-12-02), which includes the results of the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4.2), which is normative where the two files differ.
 
 ## 1. Purpose of this document
 
@@ -58,7 +58,7 @@ The board has 19 files and 16 ranks. There are 50 kinds of pieces and 96 pieces 
 
 The arrangement of the seven ranks of each side was read from Fig. 3 of IIARS15 and from the initial set-up diagram of the laboratory software shown in Nawaten2024 (A). The two diagrams agree. They differ from Fig. 1 of PDF2017 in exactly one point: on rank `n` the evil wolf and the blind bear are exchanged. In the recent version the evil wolves stand on files 14 and 6 and the blind bears on files 12 and 8. This arrangement also agrees with the following statements in the text.
 
-- The opposing capricorns, bishops and flying dragons stand on squares of opposite colour and can never capture each other while they stay unpromoted and unconverted (IIARS15). This holds on a board 16 ranks deep and fails on one 19 ranks deep.
+- The opposing capricorns stand on squares of opposite colour, and so do the opposing bishops and the opposing flying dragons. Pieces of the same kind can never capture each other while they stay unpromoted and unconverted (IIARS15). This holds on a board 16 ranks deep and fails on one 19 ranks deep.
 - In the initial position no piece attacks the square in front of the side flier, and that square is attacked first (IIARS15). Nawaten2024 likewise says that no piece at all protects the pawns on Pf and Df (`16f` and `4f` in this document). A calculation confirms it: the only pawns not protected by a friendly piece are the two in front of the side fliers, and the diagonal of the opponent's free king points exactly at them.
 
 The table shows Sente's seven ranks. Columns are files (19 on Sente's left, 1 on Sente's right) and rows are SFEN ranks (`p` is Sente's back rank). Gote's set-up is the same rotated by 180°. Gote occupies ranks `a`–`g`, and the two central ranks `h` and `i` are empty.
@@ -256,16 +256,16 @@ The lion and the lion dog cannot capture by moving. They capture only by igui (A
 
 - The four kinds dark spirit, Buddhist spirit, deva and teaching king cannot capture one another (A, Blog 04 posts 229 and 231). A Buddhist spirit or teaching king can leap over them (C, Blog 02 post 58). Pieces of other kinds capture them like any piece, including by an odori capture, and are then converted.
 - The dark spirit promotes to Buddhist spirit and the deva to teaching king on entering the enemy camp (A, table in Nawaten2024).
-- A piece that captures a dark spirit or a Buddhist spirit becomes a Buddhist spirit, and a piece that captures a deva or a teaching king becomes a teaching king, whatever kind of piece it is and wherever it happens (B). Because the king no longer decides the game, no exception is made when the capturing piece is a king or a drunk elephant (D).
+- A piece that captures a dark spirit or a Buddhist spirit becomes a Buddhist spirit, and a piece that captures a deva or a teaching king becomes a teaching king, whatever kind of piece it is and wherever it happens (B). Because the king no longer decides the game, no exception is made when the capturing piece is a king or a drunk elephant (D). This change is called conversion (転生), to tell it apart from the promotion of section 4. A piece that converts does not also promote on that move.
 - The movements of the dark spirit and the deva were revised in spring 2018; they can now also step straight back (A, section 3).
 - The Buddhist spirit moves as lion plus free king and the teaching king as lion dog plus free king (C, Shogitter and Wikipedia). With the lion or lion-dog part of the movement they capture only by igui; with the free-king part they capture normally (D).
-- If one move captures pieces of both groups (dark spirit or Buddhist spirit, and deva or teaching king), the piece captured last decides what the capturing piece becomes (D).
+- If one move captures two or more pieces of these four kinds, the last of them to be captured decides what the capturing piece becomes. Other pieces captured on the same move play no part in the conversion (D).
 
 ### 5.6 Emperor and prince
 
 - The king promotes to emperor and the drunk elephant to prince on entering the enemy camp (A, table in Nawaten2024). The movements of the emperor and the prince are not found in the recent publications and are kept as in PDF2017 (B).
 - The king is no longer a piece that decides the game (section 6). Provisionally the king, emperor and prince are treated as ordinary pieces (D).
-- The emperor can move to any square of the board that no enemy piece attacks (B). It can capture an enemy piece that is not protected (C, Shogitter). Attacks are judged in the position after the move, and attacks by the enemy emperor are not counted (D).
+- The emperor can move to any square of the board that no enemy piece attacks (B). It can capture an enemy piece that is not protected (C, Shogitter). Attacks are judged in the position after the move, and attacks by the enemy emperor are not counted (D). The position after the move is the one after conversion and promotion, in which the emperor's start square is empty; an enemy attack that passes through that square counts. Under the default winning condition the emperor is converted like any other piece, so when it captures a dark spirit or one of the other three kinds and changes into a Buddhist spirit or teaching king, attacks by enemy pieces of the four kinds are not counted, because the four kinds cannot capture one another (D).
 - The prince steps one square in any of the eight directions (B).
 
 ### 5.7 Go-between (`GB`)
@@ -311,6 +311,8 @@ The implementation lets the winning condition be chosen from two settings. The d
 |---|---|---|
 | `escape` (default) | The rule of this section. The side one of whose seven non-promoting kinds enters the enemy camp and moves out to a safe square outside it wins. The game goes on when a king or prince is captured | Recent version of the Takami laboratory (IIARS15, Nawaten2024) |
 | `royal` | The side that has lost all its royal pieces loses. An escaping non-promoting piece does not win | Rule 2 of PDF2017. Shogitter also has the rule of capturing king and prince |
+
+The board stays 19 files by 16 ranks under `royal` as well (decided in December 2026). While the Takami laboratory used the win by capturing the king, its board was 19×19 up to PDF2017. The laboratory changed the board to 19×16 in July 2018 (Blog 04 posts 242 and 243), and the win by capturing the king was still in its rules in January 2019 (post 258). The king stopped being a piece that decides the game in June 2019 (post 274). The grounds for 19×16 are the distance between the rows of pawns and the correspondence with the street grid of Heian-kyō (posts 245 and 247); they have nothing to do with the winning condition. With the board unchanged, the two winning conditions can be compared under the same conditions. If the same game as Shogitter's is wanted, the piece movements and the initial set-up differ as well as the board, so it should be provided as a separate preset and not through this setting.
 
 Details when `royal` is selected:
 
@@ -584,7 +586,7 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 ### 9.6 Properties to verify with Lean
 
 - The initial position is symmetric under a 180° rotation; each side has 96 pieces of 50 kinds; four ranks separate the pawns and two ranks separate the go-betweens.
-- The opposing capricorns, bishops and flying dragons can never reach each other while unpromoted and unconverted (opposite colours).
+- The opposing capricorns, bishops and flying dragons can never reach a piece of their own kind while unpromoted and unconverted (opposite colours).
 - In the initial position the only pawns not protected by a friendly piece are the two in front of the side fliers.
 - If Gote does not defend, Sente has a win in three moves, and no win in two moves or fewer.
 - The classification by timing of promotion covers all 50 kinds without gaps (29 on entering, 14 on leaving, 7 never).
@@ -596,26 +598,33 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 
 ### 9.7 Result of the Lean check (2026-12-02)
 
-`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolved them. A second pass on version 0.4 gave six more findings (F30–F35: two contradictions in explanatory text, one forced reading, three editorial points); none changes a rule, and version 0.4.1 resolved them. A third pass proved the restatement of the emperor rule and the statements on the two groups of spirit pieces, and found one wrong count in an example (F36), corrected in version 0.4.2. Appendix D of `RULES.md` maps each finding to the change.
+The English rule book `RULES.md` was written from this specification and formalized as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The text was checked in three passes, which gave 36 findings in all (`lean/FINDINGS.md`): 29 on version 0.3 (6 contradictions, 5 gaps, 6 forced readings, 12 editorial points), 6 on version 0.4 and 1 on version 0.4.1. None required a rule of the game to be redesigned, and `RULES.md` version 0.4.2 resolves all of them. Appendix D of `RULES.md` maps each finding to the change.
 
-The Lean work also proves two properties of the notation: the move parser accepts a string exactly when it is the text of a legal move, with or without a trailing `+`; and two different moves of the same piece always lead to different positions.
+The properties of section 9.6 all hold, with these qualifications:
 
-The properties of section 9.6 hold, with these qualifications:
-
-- The capricorns, bishops and flying dragons stay apart only while unpromoted and unconverted.
-- The result depends only on the position apart from repetition.
-- "No win in fewer than three own moves" is proved for the escape win; for the other ways to end a game it is confirmed by exhaustive search of the first four plies.
+- The capricorns, bishops and flying dragons cannot capture each other only kind against kind, and only while unpromoted and unconverted. A bishop, for example, can capture the enemy capricorn.
+- The result depends only on where the pieces stand apart from repetition.
+- "No win in two own moves or fewer" is proved for the escape win; for the other ways to end a game it is confirmed by exhaustive search of the first four plies.
 - "Attacked" and "protected" needed a definition (`RULES.md` section 9.4).
 
-The initial position has 79 legal moves, and perft from it is 79, 6,241, 510,894 and 41,823,861 for depths 1 to 4. The Lean model and an independent Python script agree on these numbers.
+The initial position has 79 legal moves. Perft from it (the number of move sequences) is 79, 6,241, 510,894 and 41,823,861 for depths 1 to 4. The Lean model and an independent Python script agree on these numbers, and the numbers are the same under all four combinations of the options.
+
+The Lean work also proves these properties:
+
+- The move parser accepts a string exactly when it is the text of a legal move (with or without a trailing `+`).
+- Two different moves of the same piece always lead to different positions.
+- The emperor rule is equivalent to its restatement "attacks are judged with the emperor's start square empty".
+- No move increases the number of pieces of the dark spirit and Buddhist spirit group, or of the deva and teaching king group. A move in which a piece that is not exempt from conversion (section 6.1) captures exactly one piece of the four kinds leaves both numbers unchanged.
 
 Points decided while resolving the findings (all confidence D, none covered by a source):
 
 | Point | Rule adopted | Other reading |
 |---|---|---|
 | Igui of a go-between by a Buddhist spirit or teaching king | Allowed | Only the lion and lion dog |
-| Emperor that captures a spirit piece and is converted (`win_rule = escape` only) | The safety test is made on the converted piece, so enemy spirit pieces do not count as protectors of the captured piece | The test is made as if the piece were still an emperor |
-| Conversion when a spirit piece and other pieces are captured in one move | The last captured spirit piece decides | A non-spirit piece captured last prevents the conversion |
-| A winning move that repeats a position for the fourth time | The win counts | Draw |
+| Safety test of an emperor that captures a piece of the four kinds and is converted (`escape` only) | The test is made on the converted piece. Enemy pieces of the four kinds do not count as protectors of the captured piece | The test is made as if the piece were still an emperor |
+| Conversion when a piece of the four kinds and other pieces are captured in one move | The last captured piece of the four kinds decides | A piece of another kind captured last prevents the conversion |
+| A winning move that brings about a position for the fourth time | The win counts | Draw |
 | Repetition | The start position counts as the first occurrence | It does not count |
-| Set-up position with no royal piece and no legal move (`royal`) | The no-royal rule is applied first | The no-legal-move rule first |
+| Set-up position under `royal` with no royal piece and no legal move | The rule on positions without a royal piece (`RULES.md` section 9.2) is applied first | The no-legal-move rule is applied first |
+
+The conventions on notation and counting (move identity, the syntax of the SFEN move number, how perft counts, and others) are in Appendix B of `RULES.md`.
