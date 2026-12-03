@@ -4,7 +4,8 @@
 1. Sample positions (lean/results/sample_positions_*.txt): for every
    position, the legal move set, the position after every legal move and
    the result of that move ("transitions"), and the status.
-2. Random games of the engine (maka play), replayed move by move through
+2. Random games of the engine (maka play, half of them with the mate
+   search of stage 3 and half without), replayed move by move through
    both programs: the canonical text of every move, the position after it,
    the status after it, and the legal move set every --legal-every plies;
    the final status is also compared with the result maka play reported.
@@ -121,16 +122,16 @@ def check_positions(items, jobs):
 
 # ---------------------------------------------------------------- games
 
-def engine_games(opt, seed, games, max_plies):
+def engine_games(opt, seed, games, max_plies, mate_nodes):
     out = subprocess.run([ENGINE, "play", "--win-rule", opt[0], "--promotion", opt[1], "--seed", str(seed),
-                          "--games", str(games), "--max-plies", str(max_plies)],
+                          "--games", str(games), "--max-plies", str(max_plies), "--mate-nodes", str(mate_nodes)],
                          capture_output=True, text=True, check=True).stdout.splitlines()
     res, cur = [], None
     for line in out:
         if line.startswith("game "):
             cur = {"head": line}
             res.append(cur)
-        elif line.startswith("moves"):
+        elif line.startswith("moves ") and not line.startswith("moves from the mate search"):
             cur["moves"] = line.split()[1:]
     return res
 
@@ -183,8 +184,12 @@ def check_game(opt, game, legal_every):
 
 def check_games(games, max_plies, legal_every, jobs):
     tasks = []
+    # Half of the games uniformly random, half with the mate search (the
+    # default random player of maka play).
     for k, opt in enumerate(SETTINGS):
-        for g in engine_games(opt, 1000 * (k + 1), games, max_plies):
+        for g in engine_games(opt, 1000 * (k + 1), (games + 1) // 2, max_plies, 0):
+            tasks.append((opt, g))
+        for g in engine_games(opt, 1000 * (k + 1) + 500, games // 2, max_plies, 30):
             tasks.append((opt, g))
     diffs, plies = [], 0
     with ThreadPoolExecutor(jobs) as pool:

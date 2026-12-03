@@ -76,9 +76,11 @@ class Game {
 struct PlaySettings {
   long maxPlies = 4000;     // ply limit; 0 = none
   bool adjudicate = true;   // escape: stop when neither side has a deciding piece
-  // Stage 3 (mate.h): node budget of the mate search per move (0 = off),
-  // its ply limit, and the avoidance of sudden losses (0 = off, 1 or 3).
-  size_t mateNodes = 0;
+  // Stage 3 (mate.h, used through mateChooser): node budget of the mate
+  // search per move (0 = off), its ply limit, and the avoidance of sudden
+  // losses (0 = off, -1 = "can win at once" only, 1 or 3) with its node
+  // budget per candidate move. uniformChoice ignores them.
+  size_t mateNodes = 30;
   int matePly = 41;
   int avoidMate = 0;
   size_t avoidNodes = 2000;

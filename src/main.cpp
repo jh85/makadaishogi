@@ -4,7 +4,11 @@
 //   maka perft  DEPTH [SFEN|startpos] [moves...] [--divide]
 //   maka show   [SFEN|startpos] [moves...]                 print a diagram
 //   maka play   [--seed N] [--games N] [--max-plies N] [--adjudicate on|off]
-//               [--sfen SFEN] [--quiet] [--show]           random vs random
+//               [--mate-nodes N] [--mate-ply N] [--avoid-mate 0|win|1|3]
+//               [--avoid-nodes N] [--sfen SFEN] [--quiet] [--show]
+//                                                          random vs random
+//   maka mate   [SFEN|startpos] [moves...] [--ply N] [--nodes N]
+//                                                          mate search (BNS)
 //   maka batch                                             line protocol on stdin
 //
 // Any command also takes the rule options of RULES.md section 1:
@@ -13,6 +17,7 @@
 //
 // See README.md and docs/FORMAT.md.
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
@@ -22,6 +27,7 @@
 #include <vector>
 
 #include "game.h"
+#include "mate.h"
 #include "notation.h"
 
 using namespace maka;
@@ -209,18 +215,34 @@ int cmdPlay(const std::vector<std::string>& args) {
     else if (a == "--max-plies") ps.maxPlies = std::atol(value().c_str());
     else if (a == "--adjudicate") {
       if (!onOff(value(), ps.adjudicate)) die("--adjudicate must be on or off");
-    } else if (a == "--sfen") sfen = value();
+    } else if (a == "--mate-nodes") ps.mateNodes = std::strtoull(value().c_str(), nullptr, 10);
+    else if (a == "--mate-ply") {
+      ps.matePly = std::atoi(value().c_str());
+      if (ps.matePly < 1) die("--mate-ply must be positive");
+    } else if (a == "--avoid-mate") {
+      const std::string v = value();
+      if (v == "0") ps.avoidMate = 0;
+      else if (v == "win") ps.avoidMate = -1;
+      else if (v == "1") ps.avoidMate = 1;
+      else if (v == "3") ps.avoidMate = 3;
+      else die("--avoid-mate must be 0, win, 1 or 3");
+    } else if (a == "--avoid-nodes") ps.avoidNodes = std::strtoull(value().c_str(), nullptr, 10);
+    else if (a == "--sfen") sfen = value();
     else if (a == "--quiet") quiet = true;
     else if (a == "--show") show = true;
     else die("unknown option " + a);
   }
   const Position start = parsePositionArg(sfen);
   std::map<std::string, int> tally;
-  long totalPlies = 0;
+  long totalPlies = 0, mateMoves = 0, avoided = 0;
+  const bool stage3 = ps.mateNodes > 0 || ps.avoidMate != 0;
+  const MoveChooser chooser = stage3 ? mateChooser(ps) : MoveChooser(uniformChoice);
   const auto t0 = std::chrono::steady_clock::now();
   for (int g = 0; g < games; ++g) {
     const uint64_t gameSeed = seed + static_cast<uint64_t>(g);
-    const PlayedGame pg = playGame(start, gameSeed, ps);
+    const PlayedGame pg = playGame(start, gameSeed, ps, chooser);
+    mateMoves += pg.mateMoves;
+    avoided += pg.avoidedMoves;
     const Game& game = pg.game;
     totalPlies += static_cast<long>(game.plies());
     std::string res;
@@ -241,9 +263,53 @@ int cmdPlay(const std::vector<std::string>& args) {
     const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::cout << "summary (" << optionsSummary() << "):";
     for (const auto& [k, v] : tally) std::cout << " [" << k << "] " << v;
-    std::cout << "\n" << games << " games, " << totalPlies << " plies, " << sec << " s, "
-              << static_cast<long>(totalPlies / (sec > 0 ? sec : 1e-9)) << " plies/s\n";
+    std::cout << "\n" << games << " games, " << totalPlies << " plies (" << totalPlies / games << " per game), "
+              << sec << " s, " << static_cast<long>(totalPlies / (sec > 0 ? sec : 1e-9)) << " plies/s\n";
+    if (stage3)
+      std::cout << "moves from the mate search: " << mateMoves << "; moves where avoidance removed a move: " << avoided
+                << "\n";
   }
+  return 0;
+}
+
+const char* mateResultName(MateResult r) {
+  return r == MateResult::kMate ? "mate" : r == MateResult::kNoMate ? "nomate" : "unknown";
+}
+
+// Why a search answered unknown: "over" (the game is over at the root),
+// "nodes" (the node limit was reached) or "ply" (the search finished and
+// found no mate within the ply limit).
+const char* unknownReason(const Position& pos, const MateAnswer& ans) {
+  if (noRoyalResult(pos) != Outcome::Ongoing || !hasLegalMove(pos)) return "over";
+  return ans.nodeLimitReached ? "nodes" : "ply";
+}
+
+// Mate search (stage 3): the side to move attacks.
+int cmdMate(const std::vector<std::string>& args) {
+  int ply = 41;
+  size_t nodes = 1000000;
+  std::vector<std::string> rest{"mate"};
+  for (size_t i = 1; i < args.size(); ++i) {
+    if (args[i] == "--ply" && i + 1 < args.size()) ply = std::atoi(args[++i].c_str());
+    else if (args[i] == "--nodes" && i + 1 < args.size()) nodes = std::strtoull(args[++i].c_str(), nullptr, 10);
+    else rest.push_back(args[i]);
+  }
+  if (ply < 1) die("--ply must be positive");
+  const Position pos = positionFromArgs(rest, 1);
+  MateSolver solver(64);
+  solver.setMaxPly(ply);
+  const auto t0 = std::chrono::steady_clock::now();
+  const MateAnswer ans = solver.solve(pos, nodes);
+  const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  std::cout << mateResultName(ans.result);
+  if (ans.result == MateResult::kMate) std::cout << " in " << ans.matePly << " plies: " << joinMoves(ans.pv);
+  if (ans.result == MateResult::kUnknown) {
+    const std::string why = unknownReason(pos, ans);
+    std::cout << (why == "over" ? " (the game is already over)"
+                  : why == "ply" ? " (no mate within the ply limit; a longer one is not excluded)"
+                                 : " (node limit reached)");
+  }
+  std::cout << "\n" << ans.nodes << " nodes, " << sec << " s (" << optionsSummary() << ", ply limit " << ply << ")\n";
   return 0;
 }
 
@@ -261,6 +327,8 @@ int cmdPlay(const std::vector<std::string>& args) {
 //   perft <d>    -> "perft <nodes>"
 //   seed <n>     -> "ok"; seeds "go random"
 //   go random    -> "bestmove <move>" or "bestmove none"
+//   mate <ply> <nodes> -> "mate mate <pv...>", "mate nomate" or
+//                         "mate unknown nodes|ply|over" (side to move attacks)
 //   display      -> diagram
 //   quit
 int cmdBatch() {
@@ -337,6 +405,13 @@ int cmdBatch() {
       const std::vector<Move>& legal = game.legalMoves();
       if (legal.empty()) std::cout << "bestmove none" << std::endl;
       else std::cout << "bestmove " << moveToString(legal[rng.below(legal.size())]) << std::endl;
+    } else if (cmd == "mate" && tok.size() == 3) {
+      MateSolver solver;
+      solver.setMaxPly(std::max(1, std::atoi(tok[1].c_str())));
+      const MateAnswer ans = solver.solve(game.current(), std::strtoull(tok[2].c_str(), nullptr, 10));
+      std::cout << "mate " << mateResultName(ans.result) << (ans.pv.empty() ? "" : " ") << joinMoves(ans.pv)
+                << (ans.result == MateResult::kUnknown ? std::string(" ") + unknownReason(game.current(), ans) : "")
+                << std::endl;
     } else if (cmd == "display") {
       std::cout << diagram(game.current()) << std::flush;
     } else {
@@ -352,7 +427,9 @@ void usage() {
                "  maka perft  DEPTH [SFEN|startpos] [moves...] [--divide]\n"
                "  maka show   [SFEN|startpos] [moves...]\n"
                "  maka play   [--seed N] [--games N] [--max-plies N] [--adjudicate on|off] [--sfen SFEN]\n"
+               "              [--mate-nodes N] [--mate-ply N] [--avoid-mate 0|win|1|3] [--avoid-nodes N]\n"
                "              [--quiet] [--show]\n"
+               "  maka mate   [SFEN|startpos] [moves...] [--ply N] [--nodes N]\n"
                "  maka batch  (line protocol on stdin, see docs/FORMAT.md)\n"
                "options: --win-rule escape|royal  --promotion camp|capture\n";
 }
@@ -392,6 +469,7 @@ int main(int argc, char** argv) {
   if (cmd == "perft") return cmdPerft(args);
   if (cmd == "show") return cmdShow(args);
   if (cmd == "play") return cmdPlay(args);
+  if (cmd == "mate") return cmdMate(args);
   if (cmd == "batch") return cmdBatch();
   usage();
   return 2;

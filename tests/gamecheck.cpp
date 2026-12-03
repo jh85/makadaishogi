@@ -19,6 +19,7 @@
 
 #include "check.h"
 #include "game.h"
+#include "mate.h"
 
 using namespace maka;
 using namespace maka::test;
@@ -243,6 +244,61 @@ void testRandomGames(uint64_t seed, int games) {
   Position start;
   parseSfen(kStartSfen, start);
   CHECK(playGame(start, 1, PlaySettings()).game.moves() != playGame(start, 2, PlaySettings()).game.moves());
+  // The documented derivation (docs/FORMAT.md): splitmix64 seeded with the
+  // game seed gives the seeds of Sente's and Gote's streams; each side
+  // draws uniformly from its own stream.
+  for (uint64_t sd = 1; sd <= 5; ++sd) {
+    const PlayedGame pg = playGame(start, sd, PlaySettings());
+    Rng derive(sd);
+    Rng streams[2] = {Rng(derive.next()), Rng(derive.next())};
+    Game g(start);
+    for (size_t k = 0; k < pg.game.moves().size(); ++k) {
+      const std::vector<Move>& legal = g.legalMoves();
+      g.playUnchecked(legal[streams[g.current().sideToMove].below(legal.size())]);
+    }
+    CHECK(g.moves() == pg.game.moves());
+  }
+}
+
+// Stage 3: the random player with the mate search (and with avoidance of
+// a win at once) plays a winning move whenever one exists, its games are
+// reproducible, and their results recompute from the record.
+void testMatePlayer(uint64_t seed, int games) {
+  for (const Options& o : allOptions()) {
+    setOptions(o);
+    Position start;
+    parseSfen(kStartSfen, start);
+    for (int avoid : {0, -1}) {
+      PlaySettings ps;
+      ps.maxPlies = 1500;
+      ps.avoidMate = avoid;
+      long wins = 0;
+      for (int i = 0; i < games; ++i) {
+        const uint64_t sd = seed + 100 + static_cast<uint64_t>(i);
+        const PlayedGame a = playGame(start, sd, ps, mateChooser(ps));
+        if (i == 0) CHECK(playGame(start, sd, ps, mateChooser(ps)).game.moves() == a.game.moves());
+        const Game& g = a.game;
+        for (size_t k = 0; k < g.moves().size(); ++k) {
+          const Position& before = g.history()[k];
+          if (!canWinAtOnce(before)) continue;
+          ++wins;
+          ++checks;
+          if (!winsAtOnce(before, g.moves()[k], g.history()[k + 1])) {
+            std::printf("FAIL a win at once was missed (%s, seed %llu, ply %zu)\n", optionsName(o).c_str(),
+                        static_cast<unsigned long long>(sd), k);
+            ++failures;
+          }
+        }
+        ++checks;
+        if (g.status() != recompute(g)) {
+          std::printf("FAIL mate player game %d (%s): engine %s, recomputed %s\n", i, optionsName(o).c_str(),
+                      describe(g.status()).c_str(), describe(recompute(g)).c_str());
+          ++failures;
+        }
+      }
+      CHECK(wins > 0);
+    }
+  }
 }
 
 }  // namespace
@@ -263,5 +319,6 @@ int main(int argc, char** argv) {
   testOrder();
   testNoMovesAndNoRoyal();
   testRandomGames(seed, games);
+  testMatePlayer(seed, std::max(2, games / 10));
   return finish("gamecheck");
 }

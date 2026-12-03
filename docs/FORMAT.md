@@ -3,7 +3,8 @@
 The normative definitions are in [RULES.md](RULES.md) (v0.4.2): the
 position and move notation in section 10, the end of the game in section
 9. This file describes the engine's interfaces: the command line, the
-batch protocol, and the random player and its engine settings.
+batch protocol, the random player and its engine settings, and the check and mate
+model of the mate solver.
 
 ## Board, pieces, SFEN and moves
 
@@ -43,7 +44,9 @@ maka moves  [SFEN|startpos] [moves...] [--by-piece]
 maka perft  DEPTH [SFEN|startpos] [moves...] [--divide]
 maka show   [SFEN|startpos] [moves...]
 maka play   [--seed N] [--games N] [--max-plies N] [--adjudicate on|off]
-            [--sfen SFEN] [--quiet] [--show]
+            [--mate-nodes N] [--mate-ply N] [--avoid-mate 0|win|1|3]
+            [--avoid-nodes N] [--sfen SFEN] [--quiet] [--show]
+maka mate   [SFEN|startpos] [moves...] [--ply N] [--nodes N]
 maka batch
 options of every command: --win-rule escape|royal  --promotion camp|capture
 ```
@@ -75,6 +78,7 @@ Lean model's `play` is `move` here.
 | `perft <depth>` | `perft <nodes>` |
 | `seed <n>` | `ok`; seeds `go random` |
 | `go random` | `bestmove <move>` or `bestmove none` |
+| `mate <ply> <nodes>` | `mate mate <pv...>`, `mate nomate` or `mate unknown nodes\|ply\|over` (see below) |
 | `display` | diagram |
 | `quit` | — |
 
@@ -113,3 +117,84 @@ Output per game: `game <i> seed <s>: <result> after <n> plies`, then (unless
 `--quiet`) the `sfen`, `moves` and `final` lines. With more than one game a
 summary counts results by status token (`win sente escape`, ...), `cutoff`
 and `adjudicated`.
+
+## Check and mate (stage 3)
+
+These definitions are the engine's, built from the game results of
+section 9; RULES.md does not define check.
+
+* A move **wins at once** if it ends the game as a win for the mover under
+  9.1 (a deciding piece escapes from the enemy camp) or 9.2 (it captures
+  the opponent's last royal piece). Under the escape rule only an exit of a
+  deciding piece from its enemy camp can win at once; under the royal rule
+  only a capture of all the opponent's royal pieces, with one move (with
+  two royals: an odori, lion or lion-dog move taking both).
+* Player *c* is **in check** if the opponent, were it the opponent's turn,
+  would have a legal move that wins at once. A player without a royal piece
+  under the royal rule has already lost and is never in check.
+* Player *c*, to move, is **mated** if in check and every legal move of *c*
+  leaves *c* in check; a move that wins at once for *c* is never such a
+  move. (This is section 10 of tenjikushogi's RULES.md with this game's
+  "wins at once".) A player without a legal move loses by 9.3 whether in
+  check or not.
+
+`maka mate` asks whether the side to move, the attacker A, can force a win
+by checks. The search is tenjikushogi's BNS (branch number search):
+
+* A to move: proved if a move wins at once, or leaves the defender D
+  without a legal move (9.3); otherwise only checking moves are searched;
+* D to move: proved if D has no legal move or is mated; a move that wins at
+  once for D refutes the attack; the other moves that leave D out of check
+  are searched.
+
+A reported mate is therefore a forced win under section 9, repetition
+aside: whatever D plays, A wins within the line length. The answer is
+`mate` with a line that is re-validated move by move, `nomate` (no checking
+sequence wins, at any length) or `unknown` with the reason: `nodes` (the
+node limit was reached), `ply` (the search finished and found no mate within
+the ply limit; a longer one is not excluded) or `over` (the game is already
+over at the root: no legal move, or under the royal rule a side without a
+royal piece). With `--ply N` (default 41) nodes are searched to ply N − 1,
+and a proved mate wins within N plies (N + 1 for even N): `--ply 3` finds a
+win at once and the shogi "mate in 1" (a move after which D is mated),
+`--ply 5` also the mate in 3. The line printed with `mate in K plies` has K
+moves; it ends with a move that wins at once or after which D is mated (or
+has no legal move). `--nodes` defaults to 1,000,000.
+
+Repetition and the game history before the root are not modelled: a line
+that returns to a position on its own route is not a mate (a proof is
+acyclic).
+
+## Random player with mate search (stage 3)
+
+With `--mate-nodes N` (N > 0) the random player first runs the mate search
+for the side to move with a budget of N nodes and ply limit `--mate-ply`
+(default 41), and plays the first move of a proved mate; otherwise it draws
+a move at random. A move that wins at once is always found (it is decided
+at the root, which costs one node). `--mate-nodes 0` gives the uniform
+random player of stage 2.
+
+`--avoid-mate` removes moves before the random draw: `win` the moves after
+which the opponent can win at once, `1` and `3` also those after which the
+opponent has a mate in 1 or in 3 (ply limits 3 and 5, `--avoid-nodes`
+nodes per candidate move, default 2000). If no move is left, all legal
+moves are candidates. A move that itself wins at once is never removed.
+
+| Setting | Default | Cost per move (measured, one core) |
+|---|---|---|
+| `--mate-nodes` | 30 | 2.3 ms (escape/camp), 0.9 ms (escape/capture), 0.7 ms (royal/camp), 0.6 ms (royal/capture) |
+| `--mate-ply` | 41 | (the node budget decides) |
+| `--avoid-mate` | 0 (off) | `win`: about 0.2 ms; `1`: 0.16–0.27 s; `3`: about 1 s |
+
+(Uniform random play costs 13–25 µs per ply.)
+
+The budget of 30 nodes finds nearly every mate a larger budget finds in
+these games (on 40 games: the same moves from 30 up to 300 nodes, one
+fewer with 10) at a fraction of the cost (100 nodes: 3 ms and 1.9 ms). The
+mate avoidance of `1` and `3` runs a mate search for every candidate move
+and makes games much longer, so it is off by default.
+
+Output of `maka play` with the mate search adds to the summary the number
+of moves chosen by the mate search and the number of moves for which the
+avoidance removed a candidate.
+

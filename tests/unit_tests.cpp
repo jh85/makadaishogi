@@ -122,7 +122,7 @@ void testSfen() {
         empty15 + "/18Pa", empty15 + "/18XX", empty15 + "/18+LI", empty15 + "/18+FK",
         empty15 + "/18+HM", empty15 + "/18+CA", empty15 + "/18++GB", empty15 + "/18+L",
         empty15 + "/18+Ds", empty15 + "/18ds+", empty15 + "/9+0", empty15 + "/0",
-        empty15 + "/10PA9", std::string("")}) {
+        empty15 + "/10PA9", empty15 + "/09PA9", empty15 + "/01PA17", std::string("")}) {
     std::string err;
     if (parseSfen(bad, p, &err)) {
       std::printf("FAIL SFEN accepted: \"%s\"\n", bad.c_str());
@@ -451,6 +451,23 @@ void testExamples() {
     legal(p);
     CHECK(resultOf(p, "10f11g") == Outcome::SenteWins);
     CHECK(resultOf(p, "10f12f") == Outcome::Ongoing);
+  }
+  // 9.1 with 9.4: the escaped piece may be captured by an emperor (whose
+  // capture is safe), so no exit wins; with a protector on 10g the
+  // emperor's capture is not safe; with a king instead of an emperor every
+  // exit wins. A free king that converts on its way out no longer decides.
+  {
+    const Position e = fromSfen(board({{5, "9FK9"}, {15, "18+ki"}}));
+    legal(e);
+    CHECK(resultOf(e, "10f10g") == Outcome::Ongoing && resultOf(e, "10f10p") == Outcome::Ongoing);
+    const Position g = fromSfen(board({{5, "9FK9"}, {7, "9GO9"}, {15, "18+ki"}}));
+    CHECK(resultOf(g, "10f10g") == Outcome::SenteWins && resultOf(g, "10f13i") == Outcome::Ongoing);
+    const Position k = fromSfen(board({{5, "9FK9"}, {15, "18ki"}}));
+    CHECK(resultOf(k, "10f10g") == Outcome::SenteWins);
+    const Position l = fromSfen(board({{5, "9FK9"}, {6, "9ds9"}, {15, "18ki"}}));
+    legal(l);
+    CHECK(resultOf(l, "10f10g") == Outcome::Ongoing && resultOf(l, "10f12h") == Outcome::SenteWins);
+    CHECK(after(l, "10f10g").board[sq("10g")] == makePiece(PromDarkSpirit, Sente));
   }
   // 13
   {
