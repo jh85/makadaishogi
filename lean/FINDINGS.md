@@ -18,6 +18,8 @@ edited.
   changed (4, 7.2, 7.3, 11, Appendix B items 18–19, Appendix D) and over
   `Specification.md` 9.7. The same pass proved the three statements that
   version 0.4.1 adds to 7.2 and 7.3 ("Proof targets of version 0.4.1").
+  Version 0.4.2 (2026-12-02) corrects it; it ends with its **Status (v0.4.2)**.
+  Version 0.4.2 changes nothing else, and the model was not changed for it.
 
 Kinds:
 
@@ -39,12 +41,13 @@ listed ranks on an otherwise empty board.
 Status: of F1–F29, 28 are resolved by version 0.4 and F3 by version 0.4.1.
 F30–F35 are resolved by version 0.4.1. None of the rules of versions 0.4 and
 0.4.1 differs from the model's readings, so the only change to the model is
-the 9-digit limit of the move number (F9). F36 is open: a wrong count in the
-explanation of example 12 of 11.3; the three test values there are right.
+the 9-digit limit of the move number (F9). F36, a wrong count in the
+explanation of example 12 of 11.3, is resolved by version 0.4.2. No finding
+is open.
 A fix that changes a rule needs a decision by the authors of RULES.md; the
 suggestions are only proposals.
 
-| # | Kind | Section | Subject | Status (v0.4.1) |
+| # | Kind | Section | Subject | Status (v0.4.2) |
 |---|---|---|---|---|
 | F1 | C | 10.3 | "Same move iff same position" fails across pieces | resolved |
 | F2 | C | 6.3, 7.2, 7.4, 4 | Can a Buddhist spirit or teaching king capture an unpromoted go-between by igui? | resolved |
@@ -81,7 +84,7 @@ suggestions are only proposals.
 | F33 | E | 11.2, 11.3 | Test values marked as checked by one implementation are now checked by two | resolved |
 | F34 | E | header, D, Spec 9.7 | "Version 0.4 resolves the 29 findings" | resolved |
 | F35 | E | 4 | "A spirit piece on an intermediate square" means an enemy one | resolved |
-| F36 | C | 11.3 | Example 12: 96 first moves end the game, not 95 | open |
+| F36 | C | 11.3 | Example 12: 96 first moves end the game, not 95 | resolved |
 
 Totals for F1–F29: 6 C, 5 G, 6 R, 12 E. F30–F35: 2 C, 1 R, 3 E. F36: 1 C. F1–F23, F28 and F29 are about
 RULES.md alone; F24–F27 are differences between RULES.md and Specification.md. The sections
@@ -571,6 +574,15 @@ Sente's promoted bishop on `10h` (colour 0) captures Gote's bishop on `10g`
 
 **Status (v0.4): resolved** (11.1) and in Specification 4 and 9.6.
 
+The corrected claim is proved for every position reachable from the initial
+position (`trio_no_capture`, Proofs/Colours.lean): every move of an
+unpromoted capricorn, bishop or flying dragon stays on the colour of its
+start square, captures included (`trio_moves_colour`), so each such piece
+stays on the colour it had in the initial position (`trio_colours`). The
+claim holds kind by kind, which is how 11.1 states it: Sente's capricorn
+stands on colour 1 but Sente's bishops and flying dragons on colour 0, so a
+bishop may capture the enemy capricorn (regression test `biCa`).
+
 ### F22 (E): Which pieces become immobile
 
 **Text.** 8.1: "A piece that can never move again, such as a free stone or free
@@ -796,7 +808,7 @@ in which no move before the last ends the game. Repetition is ignored."
 
 **Status (v0.4.1): resolved** (11.1, B.18): reading (a), which the model
 takes. Example 12 of 11.3 now gives 151, 55 and 8,285, a regression test.
-Its explanation of these values has a wrong count: F36.
+Its explanation of these values had a wrong count: F36 (resolved in v0.4.2).
 
 ### F33 (E): Test values marked as checked by one implementation are now checked by two
 
@@ -897,6 +909,10 @@ game is over with "sente nomoves".
 **Fix.** "… 95 of the 151 first moves win by escape, and `10f1a` captures
 Gote's only piece, which leaves Gote without a legal move (section 9.3).
 These 96 moves contribute nothing to the greater depths (section 11.1)."
+
+**Status (v0.4.2): resolved** (11.3, example 12; Appendix D,
+Specification 9.7): the explanation now counts 95 escapes and `10f1a`, 96
+moves that end the game.
 
 No other problem was found in the changed passages: section 4, 7.2, 7.3,
 11.1, the new and changed examples 6, 11, 12 and 16, Appendix B items 18
@@ -1033,7 +1049,7 @@ reading, with no difference found:
 
 ## Appendix B
 
-Which conventions of Appendix B (version 0.4.1) the model needs. B.1–B.9 were
+Which conventions of Appendix B (version 0.4.2, unchanged since 0.4.1) the model needs. B.1–B.9 were
 in version 0.3; the remarks on them refer to that version and are resolved.
 B.10–B.18 are new in version 0.4 and add the conventions that version 0.3
 lacked. B.19 is new in version 0.4.1, and B.18 changed.

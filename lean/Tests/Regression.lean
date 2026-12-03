@@ -353,6 +353,11 @@ def ex16 := "18ki/19/19/19/19/19/9dv9/9ds9/19/9+KI9/19/19/19/19/19/9ro9 b - 1"
 #guard allOptions.all fun o => outcome o ex16 == "ongoing" &&
   ["10j10i", "10j10h", "10j10h+"].all fun mv => !(legalSet o ex16).contains mv
 #guard (legalSet esc ex16).contains "10j10g+"
+-- 11.1: opposing pieces of the same kind among CA, BI, FD never capture each
+-- other (`trio_no_capture`), but across kinds they may: Sente's bishops stand
+-- on the colour of Gote's capricorn. Sente bishop on 10l, Gote capricorn on 13i.
+def biCa := board [(8, "6ca12"), (11, "9BI9")]
+#guard (legalSet esc biCa).contains "10l13i"
 
 /-! ## Findings on RULES.md v0.4 -/
 

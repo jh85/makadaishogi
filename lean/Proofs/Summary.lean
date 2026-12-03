@@ -15,6 +15,7 @@ import Proofs.SamePiece
 import Proofs.Parse
 import Proofs.V04
 import Proofs.V041
+import Proofs.Colours
 
 namespace Maka
 
@@ -103,5 +104,9 @@ namespace Maka
 #print axioms emperor_capture
 #print axioms group_le
 #print axioms group_eq
+-- RULES.md 11.1: opposing capricorns, bishops, flying dragons (Proofs/Colours.lean)
+#print axioms trio_moves_colour
+#print axioms trio_colours
+#print axioms trio_no_capture
 
 end Maka
