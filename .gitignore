@@ -1,0 +1,6 @@
+/maka
+/tests/unit_tests
+/tests/selfcheck
+/tests/gamecheck
+/tests/mate_test
+__pycache__/
