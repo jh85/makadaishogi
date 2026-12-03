@@ -172,6 +172,32 @@ enemy camp with a safe exit, an exposed king), and the mate search takes
 them, along with the occasional mate in 1 (under escape/camp 3,154 of
 about 116,000 moves came from the search).
 
+A larger budget hardly helps. The same 2,000 seeds per setting with
+`--mate-nodes 3000` and `300000`:
+
+| Setting | budget | Sente / Gote wins | plies/game (mean / median / max) | mate moves | s per game |
+|---|---|---|---|---|---|
+| escape/camp | 30 | 995 / 1005 | 58 / 43 / 368 | 3154 | 0.21 |
+| escape/camp | 3,000 | 995 / 1005 | 57 / 43 / 368 | 3168 | 0.72 |
+| escape/camp | 300,000 | 995 / 1005 | 57 / 43 / 368 | 3170 | 1.5 |
+| escape/capture | 30 | 984 / 1016 | 80 / 56 / 629 | 3404 | 0.17 |
+| escape/capture | 3,000 | 984 / 1016 | 79 / 56 / 619 | 3414 | 0.24 |
+| escape/capture | 300,000 | 985 / 1015 | 79 / 56 / 619 | 3417 | 0.28 |
+| royal/camp | 30 | 1012 / 988 | 358 / 326 / 1739 | 2095 | 0.56 |
+| royal/camp | 3,000 | 1011 / 989 | 357 / 326 / 1739 | 2120 | 0.98 |
+| royal/camp | 300,000 | 1013 / 987 | 357 / 326 / 1739 | 2126 | 1.8 |
+| royal/capture | 30 | 998 / 1002 | 458 / 424 / 1595 | 2117 | 0.53 |
+| royal/capture | 3,000 | 992 / 1008 | 456 / 424 / 1427 | 2151 | 1.0 |
+| royal/capture | 300,000 | 993 / 1007 | 456 / 424 / 1427 | 2160 | 2.0 |
+
+Every game reached a result at every budget. Ten thousand times the
+budget finds under 2 % more mates and leaves the game lengths unchanged,
+at 1.6 to 7 times the time per game (one core, measured with other jobs
+on the machine, so the times are rough). In random play nearly every
+available win is a win at once or a short mate, which 30 nodes find; most
+searches end long before the budget, so the cost grows far less than the
+budget does.
+
 Mate avoidance works against this aim: when both sides leave out the moves
 that hand the opponent a win, games get longer again. On 100 games with
 `--mate-nodes 30 --avoid-mate win`: 104 plies per game under escape/camp
