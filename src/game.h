@@ -74,7 +74,7 @@ class Game {
 // Engine settings (9.5): they stop games, but a stopped game has no result
 // under the rules.
 struct PlaySettings {
-  long maxPlies = 1000;     // ply limit; 0 = none
+  long maxPlies = 4000;     // ply limit; 0 = none
   bool adjudicate = true;   // escape: stop when neither side has a deciding piece
   // Stage 3 (mate.h): node budget of the mate search per move (0 = off),
   // its ply limit, and the avoidance of sudden losses (0 = off, 1 or 3).
