@@ -1,12 +1,12 @@
 # Maka Dai Shogi (摩訶大将棋) — Adopted Rules
 
-Version 0.4.1, 2026-12-02. This is the normative rule specification for implementing Maka Dai Shogi. It is self-contained: a developer should be able to implement the game from this file alone.
+Version 0.4.2, 2026-12-02. This is the normative rule specification for implementing Maka Dai Shogi. It is self-contained: a developer should be able to implement the game from this file alone.
 
 Maka Dai Shogi (also written 摩訶大大将棋, Maka Dai Dai Shogi) has no official rules. The historical sources are terse and modern descriptions disagree. This document fixes one rule set. It follows the recent reconstruction by the Takami laboratory (Osaka Electro-Communication University), which differs considerably from the commonly known rules of Wikipedia and Shogitter (Appendix C). Two options switch back to the commonly known winning condition and promotion method.
 
 Sources, confidence levels and the reasoning behind each choice are in `Specification.md`. Appendix A lists the points where this document had to choose, and Appendix B the conventions it adds for implementers.
 
-Version 0.4 resolved the 29 findings of the Lean 4 formalization of version 0.3 (`lean/FINDINGS.md`), and version 0.4.1 resolves the six findings of the second pass (F30–F35). No rule of the game was redesigned; the changes remove contradictions, close gaps and fix wording. Appendix D maps each finding to its change.
+Version 0.4 resolved the 29 findings of the Lean 4 formalization of version 0.3 (`lean/FINDINGS.md`), version 0.4.1 resolved the six findings of the second pass (F30–F35), and version 0.4.2 corrects one count in an example (F36). No rule of the game was redesigned; the changes remove contradictions, close gaps and fix wording. Appendix D maps each finding to its change.
 
 "MUST", "MAY" and "cannot" are used in their plain sense.
 
@@ -478,7 +478,7 @@ Each example is a set-up position with Sente to move.
 9. `19/19/19/19/19/10pa8/19/10ds8/10GU8/19/19/19/19/19/19/19 b - 1`: `9i9h9f+` turns the Guardian of the Gods into a Buddhist spirit, although the pawn on `9f` is captured last. `9i9f` jumps the dark spirit and changes nothing (section 7.2).
 10. `19/19/19/19/19/19/19/9gb9/9LI9/19/19/19/19/19/19/19 b - 1`: the lion has the leap `10i10g`, which leaves the go-between where it is, and the igui `10i10h10i`. No move jumps the go-between and captures it (section 7.4).
 11. `18ki/19/19/19/19/19/9dv9/9ds9/19/19/19/19/19/19/19/9+KI9 b - 1`: `10p10h+` is legal. The emperor becomes a Buddhist spirit, which the deva on `10g` cannot capture (section 7.3). With `win_rule = royal` the emperor is not converted, the deva can capture it, and the move is illegal.
-12. `18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1`: `10f11g` wins by escape. `10f12f`, which turns on `11g` outside the camp and ends inside it, does not (sections 5, 9.1). Perft from this position is 151, 55 and 8,285 for depths 1 to 3: 95 of the 151 first moves win at once and contribute nothing to the greater depths (section 11.1).
+12. `18pa/19/19/19/19/9CA9/19/19/19/19/19/19/19/19/19/19 b - 1`: `10f11g` wins by escape. `10f12f`, which turns on `11g` outside the camp and ends inside it, does not (sections 5, 9.1). Perft from this position is 151, 55 and 8,285 for depths 1 to 3. Of the 151 first moves, 95 win by escape, and `10f1a` captures Gote's only piece, so that Gote has no legal move and loses. These 96 moves end the game and contribute nothing to the greater depths (section 11.1).
 13. `18pa/19/9HM9/19/19/19/19/19/19/19/19/19/19/19/19/19 b - 1`: `10c12h` wins by escape; `10c12a` does not.
 14. `18ki/19/19/19/19/19/9FK9/19/19/19/19/19/19/19/19/19 b - 1`:
     * after `10g10h 1a2a 10h10g 2a1a` played three times, the start position has occurred four times and the game is a draw at the twelfth move (section 9.3);
@@ -561,7 +561,7 @@ The commonly known rules are those of Japanese and English Wikipedia and of Shog
 * **Emperor.** Royal here under `royal`; not royal in Shogitter.
 * **Set-up.** The evil wolves and blind bears are exchanged.
 
-## Appendix D. Changes in versions 0.4 and 0.4.1
+## Appendix D. Changes since version 0.3
 
 ### Version 0.4
 
@@ -610,3 +610,7 @@ A second pass of the Lean work, on version 0.4, gave six more findings. None of 
 | F33 | E | Verification marks in section 11 out of date | Marks removed; the status is kept in `lean/NOTES.md` | 11 |
 | F34 | E | F3 was called resolved while its replacement was inexact | Resolved with F31 | 7.2 |
 | F35 | E | "A spirit piece" on an intermediate square | "An enemy spirit piece" | 4 |
+
+### Version 0.4.2
+
+A third pass, on version 0.4.1, proved the restatement of the emperor rule (section 7.3) and the statements on the two groups of spirit pieces (section 7.2). It gave one finding, F36: example 12 of section 11.3 said that 95 of the 151 first moves win at once. In fact 96 moves end the game, 95 by escape and one by leaving Gote without a legal move. The example is corrected; no rule and no test value changed.

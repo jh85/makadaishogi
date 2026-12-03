@@ -2,7 +2,7 @@
 
 Step 1 of the project: rule collection, following the recent version of the Takami laboratory.
 
-English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4.1), which is normative where the two files differ.
+English translation of the Japanese specification (document revision 58, 2026-12-01), corrected on 2026-12-02 after the Lean 4 check of the rules (section 9.7). The Japanese document is the original; this file is meant for coding agents and developers. The rules alone, without sources and reasoning, are in `RULES.md` (version 0.4.2), which is normative where the two files differ.
 
 ## 1. Purpose of this document
 
@@ -596,7 +596,7 @@ Of the 23 points of v0.2, the initial set-up, the extent of the enemy camp, the 
 
 ### 9.7 Result of the Lean check (2026-12-02)
 
-`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolved them. A second pass on version 0.4 gave six more findings (F30–F35: two contradictions in explanatory text, one forced reading, three editorial points); none changes a rule, and version 0.4.1 resolves them. Appendix D of `RULES.md` maps each finding to the change.
+`RULES.md` version 0.3 was written as an executable Lean 4 model (`lean/` in the repository; no `sorry`, no `native_decide`). The work produced 29 findings (`lean/FINDINGS.md`): 6 contradictions, 5 gaps, 6 forced readings and 12 editorial points. None required a rule of the game to be redesigned. `RULES.md` version 0.4 resolved them. A second pass on version 0.4 gave six more findings (F30–F35: two contradictions in explanatory text, one forced reading, three editorial points); none changes a rule, and version 0.4.1 resolved them. A third pass proved the restatement of the emperor rule and the statements on the two groups of spirit pieces, and found one wrong count in an example (F36), corrected in version 0.4.2. Appendix D of `RULES.md` maps each finding to the change.
 
 The Lean work also proves two properties of the notation: the move parser accepts a string exactly when it is the text of a legal move, with or without a trailing `+`; and two different moves of the same piece always lead to different positions.
 
